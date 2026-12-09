@@ -1,0 +1,59 @@
+{
+  "model": "Qwen2.5-0.5B-Instruct",
+  "split": "dev",
+  "device": "cuda",
+  "limit": null,
+  "model_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+  "config_sha256": "932d5ccfcf4f8eab37da19bbbf9964d7ec5995ee624f1ec05ae87fa6956163c4",
+  "dataset_sha256": "00636695dabed6b5f4b8328a16b13e069a2f16591d5efcce57660669c85b121b",
+  "evaluation_sha256": "c68039e9e4e23dc05b5e11cc57e361c4dba26d2ca808d3159be8b12be2fea0e9",
+  "git_commit": "325bdb6d6ad5758e7fae6edfc9425e5f7423d721",
+  "timestamp": "2026-12-09T08:57:44.320753+00:00",
+  "overall": {
+    "n": 1034,
+    "execution_accuracy": 0.2514506769825919,
+    "exact_match": 0.05319148936170213,
+    "valid_sql_rate": 0.5009671179883946,
+    "extraction_rate": 0.988394584139265,
+    "mean_generation_ms": 1904.2135376208719,
+    "mean_generated_tokens": 48.144100580270795
+  },
+  "by_difficulty": {
+    "easy": {
+      "n": 248,
+      "execution_accuracy": 0.4435483870967742,
+      "exact_match": 0.10483870967741936,
+      "valid_sql_rate": 0.6451612903225806,
+      "extraction_rate": 0.9838709677419355,
+      "mean_generation_ms": 1700.296003024155,
+      "mean_generated_tokens": 35.91129032258065
+    },
+    "extra": {
+      "n": 166,
+      "execution_accuracy": 0.0963855421686747,
+      "exact_match": 0.012048192771084338,
+      "valid_sql_rate": 0.3855421686746988,
+      "extraction_rate": 0.9879518072289156,
+      "mean_generation_ms": 2530.1462841867287,
+      "mean_generated_tokens": 63.825301204819276
+    },
+    "hard": {
+      "n": 174,
+      "execution_accuracy": 0.14942528735632185,
+      "exact_match": 0.022988505747126436,
+      "valid_sql_rate": 0.47126436781609193,
+      "extraction_rate": 0.9942528735632183,
+      "mean_generation_ms": 1837.7195581896685,
+      "mean_generated_tokens": 51.7816091954023
+    },
+    "medium": {
+      "n": 446,
+      "execution_accuracy": 0.242152466367713,
+      "exact_match": 0.0515695067264574,
+      "valid_sql_rate": 0.47533632286995514,
+      "extraction_rate": 0.9887892376681614,
+      "mean_generation_ms": 1810.5737732062673,
+      "mean_generated_tokens": 47.690582959641254
+    }
+  }
+}

@@ -52,9 +52,12 @@ Reports break down scores by difficulty using rules adapted from the
 under [Apache-2.0](SPIDER-EVALUATION-LICENSE). Generation latency is reported
 as the elapsed time per batch divided by its question count.
 
-Measured reports include the zero-shot baselines on the frozen slice for
-[Qwen](reports/baseline_qwen_slice.md) and [SmolLM2](reports/baseline_smollm2_slice.md),
-plus [training prompt lengths for both models](reports/prompt_lengths.json).
+## Baseline reports
+
+- [SmolLM2 on the frozen slice](reports/baseline_smollm2_slice.md)
+- [Qwen on the frozen slice](reports/baseline_qwen_slice.md)
+- [Qwen on the full Spider development set](reports/baseline_qwen_dev.md)
+- [Training prompt lengths for both models](reports/prompt_lengths.json)
 
 ## Checks
 
