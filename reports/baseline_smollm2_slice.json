@@ -1,0 +1,59 @@
+{
+  "model": "SmolLM2-135M-Instruct",
+  "split": "slice",
+  "device": "cpu",
+  "limit": null,
+  "model_revision": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+  "config_sha256": "932d5ccfcf4f8eab37da19bbbf9964d7ec5995ee624f1ec05ae87fa6956163c4",
+  "dataset_sha256": "00636695dabed6b5f4b8328a16b13e069a2f16591d5efcce57660669c85b121b",
+  "evaluation_sha256": "207b02d55c31f533910094a8e305f222c93326571d77191fc131c7abbeebec8a",
+  "git_commit": "4225f98e276681084c89914c6bef6780eea93309",
+  "timestamp": "2026-12-09T08:38:17.140231+00:00",
+  "overall": {
+    "n": 100,
+    "execution_accuracy": 0.01,
+    "exact_match": 0.01,
+    "valid_sql_rate": 0.03,
+    "extraction_rate": 0.0,
+    "mean_generation_ms": 8221.27800100011,
+    "mean_generated_tokens": 94.89
+  },
+  "by_difficulty": {
+    "easy": {
+      "n": 23,
+      "execution_accuracy": 0.043478260869565216,
+      "exact_match": 0.043478260869565216,
+      "valid_sql_rate": 0.08695652173913043,
+      "extraction_rate": 0.0,
+      "mean_generation_ms": 9099.700192935019,
+      "mean_generated_tokens": 85.78260869565217
+    },
+    "extra": {
+      "n": 13,
+      "execution_accuracy": 0.0,
+      "exact_match": 0.0,
+      "valid_sql_rate": 0.0,
+      "extraction_rate": 0.0,
+      "mean_generation_ms": 8416.157975000013,
+      "mean_generated_tokens": 80.46153846153847
+    },
+    "hard": {
+      "n": 22,
+      "execution_accuracy": 0.0,
+      "exact_match": 0.0,
+      "valid_sql_rate": 0.0,
+      "extraction_rate": 0.0,
+      "mean_generation_ms": 7762.806898295574,
+      "mean_generated_tokens": 86.45454545454545
+    },
+    "medium": {
+      "n": 42,
+      "execution_accuracy": 0.0,
+      "exact_match": 0.0,
+      "valid_sql_rate": 0.023809523809523808,
+      "extraction_rate": 0.0,
+      "mean_generation_ms": 7920.068814881002,
+      "mean_generated_tokens": 108.76190476190476
+    }
+  }
+}
