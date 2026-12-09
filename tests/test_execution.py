@@ -40,6 +40,16 @@ def test_executor_limits(database, tmp_path):
     assert execute(database, recursive, 0.01, 10).error == "timeout"
 
 
+def test_executor_preserves_legacy_text(database):
+    with closing(sqlite3.connect(database)) as con, con:
+        con.execute("CREATE TABLE legacy(name TEXT)")
+        con.execute("INSERT INTO legacy VALUES (CAST(X'ff' AS TEXT))")
+
+    result = execute(database, "SELECT name FROM legacy", 1, 10)
+    assert result.error is None
+    assert result.rows[0][0].encode("utf-8", errors="surrogateescape") == b"\xff"
+
+
 def test_comparison(database):
     row = compare(
         database, "SELECT id FROM items", "```sql\nSELECT id FROM items\n```", 1, 10
