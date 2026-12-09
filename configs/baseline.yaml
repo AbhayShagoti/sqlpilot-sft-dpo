@@ -1,0 +1,16 @@
+seed: 42
+archive_url: https://huggingface.co/datasets/HAL-9001/spider-databases/resolve/4a01bbac6520cd35b216db9e1724e5e1ada60aa4/spider_data.zip
+archive_sha256: 00636695dabed6b5f4b8328a16b13e069a2f16591d5efcce57660669c85b121b
+archive: data/raw/spider.zip
+spider_root: data/raw/spider_data
+processed: data/processed
+frozen_slice: eval/dev_slice_100.json
+slice_size: 100
+validation_databases: 5
+model: HuggingFaceTB/SmolLM2-135M-Instruct
+device: cpu
+threads: 6
+batch_size: 8
+max_new_tokens: 128
+timeout: 5.0
+row_cap: 25000
