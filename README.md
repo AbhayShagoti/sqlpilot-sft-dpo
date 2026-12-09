@@ -29,6 +29,13 @@ holds out whole databases for validation and keeps Spider dev for evaluation.
 After the first download, set `HF_HUB_OFFLINE=1` to use cached weights or pass
 a local model folder with `--model`.
 
+Measure the training prompt lengths before choosing a sequence limit for
+fine-tuning. Pass a `--model` argument for each tokenizer you want to measure.
+
+```sh
+uv run --extra baseline python -m sqlpilot prompt-lengths --model HuggingFaceTB/SmolLM2-135M-Instruct --model Qwen/Qwen2.5-0.5B-Instruct --output reports/prompt_lengths.json
+```
+
 ## Scoring
 
 - **Execution accuracy** compares predicted and reference results on the same
@@ -44,6 +51,9 @@ Reports break down scores by difficulty using rules adapted from the
 [Spider evaluator](https://github.com/taoyds/spider/blob/master/evaluation.py)
 under [Apache-2.0](SPIDER-EVALUATION-LICENSE). Generation latency is reported
 as the elapsed time per batch divided by its question count.
+
+Measured reports include the [Qwen zero-shot baseline on the frozen slice](reports/baseline_qwen_slice.md)
+and [training prompt lengths for both models](reports/prompt_lengths.json).
 
 ## Checks
 

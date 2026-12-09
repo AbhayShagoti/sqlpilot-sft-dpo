@@ -4,18 +4,25 @@ import time
 from typing import Any
 
 
+def load_tokenizer(model: str) -> Any:
+    from transformers import AutoTokenizer
+
+    tokenizer = AutoTokenizer.from_pretrained(model, padding_side="left")
+    if tokenizer.pad_token_id is None:
+        tokenizer.pad_token = tokenizer.eos_token
+    return tokenizer
+
+
 class Baseline:
     def __init__(self, model: str, device: str, threads: int, max_tokens: int) -> None:
         import torch
-        from transformers import AutoModelForCausalLM, AutoTokenizer
+        from transformers import AutoModelForCausalLM
 
         torch.set_num_threads(threads)
         self.torch = torch
         self.device = device
         self.max_tokens = max_tokens
-        self.tokenizer: Any = AutoTokenizer.from_pretrained(model, padding_side="left")
-        if self.tokenizer.pad_token_id is None:
-            self.tokenizer.pad_token = self.tokenizer.eos_token
+        self.tokenizer = load_tokenizer(model)
         dtype = torch.float16 if device == "cuda" else torch.float32
         self.model: Any = (
             AutoModelForCausalLM.from_pretrained(model, dtype=dtype).to(device).eval()

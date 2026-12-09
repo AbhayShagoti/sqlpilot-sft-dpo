@@ -1,0 +1,59 @@
+{
+  "model": "Qwen2.5-0.5B-Instruct",
+  "split": "slice",
+  "device": "cuda",
+  "limit": null,
+  "model_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+  "config_sha256": "932d5ccfcf4f8eab37da19bbbf9964d7ec5995ee624f1ec05ae87fa6956163c4",
+  "dataset_sha256": "00636695dabed6b5f4b8328a16b13e069a2f16591d5efcce57660669c85b121b",
+  "evaluation_sha256": "207b02d55c31f533910094a8e305f222c93326571d77191fc131c7abbeebec8a",
+  "git_commit": "9d6cd3b546b0e5f91f19e52af4ebdab422b1429c",
+  "timestamp": "2026-12-09T08:24:07.714782+00:00",
+  "overall": {
+    "n": 100,
+    "execution_accuracy": 0.21,
+    "exact_match": 0.03,
+    "valid_sql_rate": 0.48,
+    "extraction_rate": 0.99,
+    "mean_generation_ms": 1872.3919600000227,
+    "mean_generated_tokens": 47.72
+  },
+  "by_difficulty": {
+    "easy": {
+      "n": 23,
+      "execution_accuracy": 0.4782608695652174,
+      "exact_match": 0.08695652173913043,
+      "valid_sql_rate": 0.7391304347826086,
+      "extraction_rate": 0.9565217391304348,
+      "mean_generation_ms": 1874.2039157607944,
+      "mean_generated_tokens": 32.17391304347826
+    },
+    "extra": {
+      "n": 13,
+      "execution_accuracy": 0.07692307692307693,
+      "exact_match": 0.0,
+      "valid_sql_rate": 0.23076923076923078,
+      "extraction_rate": 1.0,
+      "mean_generation_ms": 2001.4205826922848,
+      "mean_generated_tokens": 71.6923076923077
+    },
+    "hard": {
+      "n": 22,
+      "execution_accuracy": 0.045454545454545456,
+      "exact_match": 0.0,
+      "valid_sql_rate": 0.45454545454545453,
+      "extraction_rate": 1.0,
+      "mean_generation_ms": 1820.0115784091975,
+      "mean_generated_tokens": 49.72727272727273
+    },
+    "medium": {
+      "n": 42,
+      "execution_accuracy": 0.19047619047619047,
+      "exact_match": 0.023809523809523808,
+      "valid_sql_rate": 0.42857142857142855,
+      "extraction_rate": 1.0,
+      "mean_generation_ms": 1858.8996104167136,
+      "mean_generated_tokens": 47.76190476190476
+    }
+  }
+}

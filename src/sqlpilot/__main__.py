@@ -3,6 +3,8 @@
 import argparse
 import hashlib
 import json
+import math
+import statistics
 import subprocess
 from datetime import UTC, datetime
 from pathlib import Path
@@ -10,7 +12,7 @@ from typing import Any, Protocol
 
 import yaml
 
-from .baseline import Baseline
+from .baseline import Baseline, load_tokenizer
 from .data import database_path, prepare, read_json, unpack, write_json
 from .evaluation import compare, metrics
 from .sql import execute
@@ -70,12 +72,35 @@ def write_report(path: Path, report: dict[str, Any]) -> None:
     path.with_suffix(".md").write_text("\n".join(summary) + "\n", encoding="utf-8")
 
 
+def prompt_lengths(rows: list[dict[str, Any]], model: str) -> dict[str, int | float]:
+    tokenizer = load_tokenizer(model)
+    lengths: list[int] = []
+    for start in range(0, len(rows), 128):
+        prompts = [row["prompt"] for row in rows[start : start + 128]]
+        encoded = tokenizer.apply_chat_template(
+            prompts, tokenize=True, add_generation_prompt=True
+        )
+        lengths.extend(len(tokens) for tokens in encoded)
+    lengths.sort()
+    return {
+        "n": len(lengths),
+        "median": statistics.median(lengths),
+        "p95": lengths[math.ceil(0.95 * len(lengths)) - 1],
+        "max": lengths[-1],
+    }
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, default=Path("configs/baseline.yaml"))
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("data", help="download and prepare Spider")
     commands.add_parser("check-gold", help="check the development reference queries")
+    lengths = commands.add_parser(
+        "prompt-lengths", help="measure token lengths of training prompts"
+    )
+    lengths.add_argument("--model", action="append", required=True)
+    lengths.add_argument("--output", type=Path, required=True)
     baseline = commands.add_parser("baseline", help="measure zero-shot performance")
     baseline.add_argument(
         "--model", help="Hugging Face model ID or local snapshot directory"
@@ -126,6 +151,17 @@ def main() -> None:
             if result.error:
                 failures[row["id"]] = result.error
         print(json.dumps({"checked": len(rows), "failures": failures}, indent=2))
+        if failures:
+            raise SystemExit(1)
+        return
+
+    if args.command == "prompt-lengths":
+        rows = read_json(processed / "train.json")
+        write_json(
+            args.output,
+            {Path(model).name: prompt_lengths(rows, model) for model in args.model},
+        )
+        print(f"Report: {args.output}")
         return
 
     source = frozen if args.split == "slice" else processed / "dev.json"

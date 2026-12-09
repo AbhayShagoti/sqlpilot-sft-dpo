@@ -119,6 +119,16 @@ def test_data_and_baseline_cli(tmp_path, monkeypatch, capsys):
     run("check-gold")
     assert '"failures": {}' in capsys.readouterr().out
 
+    class FakeTokenizer:
+        def apply_chat_template(self, prompts, **kwargs):
+            return [[1, 2, 3] for _ in prompts]
+
+    monkeypatch.setattr(
+        "sqlpilot.__main__.load_tokenizer", lambda model: FakeTokenizer()
+    )
+    run("prompt-lengths", "--model", "fixture", "--output", "reports/lengths.json")
+    assert read_json(tmp_path / "reports/lengths.json")["fixture"]["p95"] == 3
+
     class FakeModel:
         def __init__(self, model, device, threads, max_tokens):
             pass
