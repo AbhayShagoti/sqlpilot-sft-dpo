@@ -59,6 +59,24 @@ as the elapsed time per batch divided by its question count.
 - [Qwen on the full Spider development set](reports/baseline_qwen_dev.md)
 - [Training prompt lengths for both models](reports/prompt_lengths.json)
 
+## LoRA supervised fine-tuning
+
+```sh
+uv sync --locked --extra train
+uv run --extra train python -m sqlpilot sft --output models/sft-small --report reports/sft_small_training.json
+uv run --extra train python -m sqlpilot baseline --adapter models/sft-small --output reports/sft_smollm2_slice.json
+```
+
+The small config uses SmolLM2. For Qwen, pass `--training-config configs/sft_full.yaml`
+to training, and pass `--model Qwen/Qwen2.5-0.5B-Instruct` when evaluating the adapter.
+Choose a fresh output folder per run. Both commands accept a local snapshot
+directory via `--model` and support `--device cuda` with CUDA-enabled PyTorch.
+
+Training uses the same chat prompt as baseline generation. Only the SQL
+completion contributes to the loss. The run measures loss before and after
+training on the database-held-out validation split. The frozen Spider
+development slice is used for execution accuracy after training.
+
 ## Checks
 
 ```sh

@@ -15,6 +15,7 @@ import yaml
 from .baseline import Baseline, load_tokenizer
 from .data import database_path, prepare, read_json, unpack, write_json
 from .evaluation import compare, metrics
+from .sft import train
 from .sql import execute
 
 
@@ -101,7 +102,17 @@ def main() -> None:
     )
     lengths.add_argument("--model", action="append", required=True)
     lengths.add_argument("--output", type=Path, required=True)
-    baseline = commands.add_parser("baseline", help="measure zero-shot performance")
+    sft = commands.add_parser("sft", help="train a LoRA adapter")
+    sft.add_argument(
+        "--training-config", type=Path, default=Path("configs/sft_small.yaml")
+    )
+    sft.add_argument("--model", help="local base model directory")
+    sft.add_argument("--device", choices=["cpu", "cuda"])
+    sft.add_argument("--output", type=Path, required=True)
+    sft.add_argument("--report", type=Path, required=True)
+    baseline = commands.add_parser(
+        "baseline", help="evaluate the base model or an adapter"
+    )
     baseline.add_argument(
         "--model", help="Hugging Face model ID or local snapshot directory"
     )
@@ -111,7 +122,11 @@ def main() -> None:
         "--limit", type=int, help="evaluate just the first N examples"
     )
     baseline.add_argument("--device", choices=["cpu", "cuda"])
+    baseline.add_argument("--adapter", type=Path)
     args = parser.parse_args()
+    if args.command == "sft":
+        train(args.training_config, args.output, args.report, args.model, args.device)
+        return
     raw_config = args.config.read_bytes()
     config = yaml.safe_load(raw_config)
     root, processed, frozen = (
@@ -172,14 +187,29 @@ def main() -> None:
         rows = rows[: args.limit]
     model_id = args.model or config["model"]
     device = args.device or config["device"]
-    model = Baseline(model_id, device, config["threads"], config["max_new_tokens"])
+    model = Baseline(
+        model_id,
+        device,
+        config["threads"],
+        config["max_new_tokens"],
+        adapter=args.adapter,
+    )
     predictions = evaluate(rows, model, root, config)
     model_path = Path(model_id)
     revision = model_path / "revision.txt"
     recorded_model = model_path.name if model_path.is_dir() else model_id
+    adapter_info = {}
+    if args.adapter:
+        adapter_info = {
+            "adapter": args.adapter.as_posix(),
+            "adapter_sha256": hashlib.sha256(
+                (args.adapter / "adapter_model.safetensors").read_bytes()
+            ).hexdigest(),
+        }
     write_report(
         args.output,
         {
+            **adapter_info,
             "model": recorded_model,
             "split": args.split,
             "device": device,

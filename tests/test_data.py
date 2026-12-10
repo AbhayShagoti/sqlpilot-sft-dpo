@@ -130,7 +130,7 @@ def test_data_and_baseline_cli(tmp_path, monkeypatch, capsys):
     assert read_json(tmp_path / "reports/lengths.json")["fixture"]["p95"] == 3
 
     class FakeModel:
-        def __init__(self, model, device, threads, max_tokens):
+        def __init__(self, model, device, threads, max_tokens, *, adapter=None):
             pass
 
         def generate(self, prompts):

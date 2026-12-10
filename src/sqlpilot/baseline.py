@@ -1,20 +1,31 @@
 """Run greedy generation with a local Hugging Face model."""
 
 import time
+from pathlib import Path
 from typing import Any
 
 
-def load_tokenizer(model: str) -> Any:
+def load_tokenizer(model: str, *, revision: str | None = None) -> Any:
     from transformers import AutoTokenizer
 
-    tokenizer = AutoTokenizer.from_pretrained(model, padding_side="left")
+    tokenizer = AutoTokenizer.from_pretrained(
+        model, revision=revision, padding_side="left"
+    )
     if tokenizer.pad_token_id is None:
         tokenizer.pad_token = tokenizer.eos_token
     return tokenizer
 
 
 class Baseline:
-    def __init__(self, model: str, device: str, threads: int, max_tokens: int) -> None:
+    def __init__(
+        self,
+        model: str,
+        device: str,
+        threads: int,
+        max_tokens: int,
+        *,
+        adapter: Path | None = None,
+    ) -> None:
         import torch
         from transformers import AutoModelForCausalLM
 
@@ -24,9 +35,12 @@ class Baseline:
         self.max_tokens = max_tokens
         self.tokenizer = load_tokenizer(model)
         dtype = torch.float16 if device == "cuda" else torch.float32
-        self.model: Any = (
-            AutoModelForCausalLM.from_pretrained(model, dtype=dtype).to(device).eval()
-        )
+        loaded = AutoModelForCausalLM.from_pretrained(model, dtype=dtype)
+        if adapter is not None:
+            from peft import PeftModel
+
+            loaded = PeftModel.from_pretrained(loaded, adapter)
+        self.model: Any = loaded.to(device).eval()
 
     def generate(
         self, prompts: list[list[dict[str, str]]]

@@ -1,0 +1,18 @@
+model: HuggingFaceTB/SmolLM2-135M-Instruct
+revision: 12fd25f77366fa6b3b4b768ec3050bf629380bac
+processed: data/processed
+seed: 42
+device: cpu
+threads: 4
+train_examples: 200
+validation_examples: 24
+max_length: 1024
+steps: 50
+batch_size: 1
+gradient_accumulation: 4
+learning_rate: 0.0003
+logging_steps: 5
+lora_rank: 16
+lora_alpha: 32
+lora_dropout: 0.05
+target_modules: [q_proj, k_proj, v_proj, o_proj]
