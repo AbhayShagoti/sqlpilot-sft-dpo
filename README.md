@@ -77,6 +77,9 @@ completion contributes to the loss. The run measures loss before and after
 training on the database-held-out validation split. The frozen Spider
 development slice is used for execution accuracy after training.
 
+The SmolLM2 run has a [training report](reports/sft_small_training.json)
+and an [adapter evaluation](reports/sft_smollm2_slice.md).
+
 ## Checks
 
 ```sh

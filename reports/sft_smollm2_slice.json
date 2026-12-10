@@ -1,0 +1,61 @@
+{
+  "adapter": "models/sft-small",
+  "adapter_sha256": "f8faeb941b9f055a4be70133db99620ebb41699a8c0646e498cda034c3c1e979",
+  "model": "SmolLM2-135M-Instruct",
+  "split": "slice",
+  "device": "cuda",
+  "limit": null,
+  "model_revision": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+  "config_sha256": "932d5ccfcf4f8eab37da19bbbf9964d7ec5995ee624f1ec05ae87fa6956163c4",
+  "dataset_sha256": "00636695dabed6b5f4b8328a16b13e069a2f16591d5efcce57660669c85b121b",
+  "evaluation_sha256": "207b02d55c31f533910094a8e305f222c93326571d77191fc131c7abbeebec8a",
+  "git_commit": "70d2235df9b8f64ebe2e15e30fdada82b169ae6d",
+  "timestamp": "2026-12-10T00:23:07.204891+00:00",
+  "overall": {
+    "n": 100,
+    "execution_accuracy": 0.07,
+    "exact_match": 0.05,
+    "valid_sql_rate": 0.31,
+    "extraction_rate": 0.0,
+    "mean_generation_ms": 1461.8207189998066,
+    "mean_generated_tokens": 21.75
+  },
+  "by_difficulty": {
+    "easy": {
+      "n": 23,
+      "execution_accuracy": 0.13043478260869565,
+      "exact_match": 0.13043478260869565,
+      "valid_sql_rate": 0.391304347826087,
+      "extraction_rate": 0.0,
+      "mean_generation_ms": 1378.5117103259677,
+      "mean_generated_tokens": 20.347826086956523
+    },
+    "extra": {
+      "n": 13,
+      "execution_accuracy": 0.0,
+      "exact_match": 0.0,
+      "valid_sql_rate": 0.07692307692307693,
+      "extraction_rate": 0.0,
+      "mean_generation_ms": 1078.90349230799,
+      "mean_generated_tokens": 27.0
+    },
+    "hard": {
+      "n": 22,
+      "execution_accuracy": 0.0,
+      "exact_match": 0.0,
+      "valid_sql_rate": 0.2727272727272727,
+      "extraction_rate": 0.0,
+      "mean_generation_ms": 1125.6808812497018,
+      "mean_generated_tokens": 16.681818181818183
+    },
+    "medium": {
+      "n": 42,
+      "execution_accuracy": 0.09523809523809523,
+      "exact_match": 0.047619047619047616,
+      "valid_sql_rate": 0.35714285714285715,
+      "extraction_rate": 0.0,
+      "mean_generation_ms": 1802.0375660710972,
+      "mean_generated_tokens": 23.547619047619047
+    }
+  }
+}
