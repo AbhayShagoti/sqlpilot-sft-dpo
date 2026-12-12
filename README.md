@@ -69,7 +69,9 @@ uv run --extra train python -m sqlpilot baseline --adapter models/sft-small --ou
 
 The small config uses SmolLM2. For Qwen, pass `--training-config configs/sft_full.yaml`
 to training, and pass `--model Qwen/Qwen2.5-0.5B-Instruct` when evaluating the adapter.
-Choose a fresh output folder per run. Both commands accept a local snapshot
+Choose a fresh output folder per run. The full config saves checkpoints every
+25 steps. Pass `--resume` with the same config, model and output path to resume
+the last checkpoint. Both commands accept a local snapshot
 directory via `--model` and support `--device cuda` with CUDA-enabled PyTorch.
 
 Training uses the same chat prompt as baseline generation. Only the SQL
@@ -94,15 +96,19 @@ flowchart LR
 ```
 
 `make pipeline-small` uses the cached SmolLM2 snapshot under
-`models/SmolLM2-135M-Instruct`. `make pipeline-full` uses the Qwen snapshot
+`models/SmolLM2-135M-Instruct` and the settings in
+`configs/pipeline_quick.yaml`. The profile keeps all 100 frozen evaluation
+questions and uses smaller training, mining and benchmark workloads.
+`make pipeline-full` uses the Qwen snapshot
 and evaluates both DPO beta values. On Windows, run the equivalent CLI in
 PowerShell.
 
 ```sh
-uv run --extra train --extra tracking --extra onnx python -m sqlpilot.pipeline --model models/SmolLM2-135M-Instruct
+uv run --extra train --extra tracking --extra onnx python -m sqlpilot.pipeline --quick --model models/SmolLM2-135M-Instruct
 ```
 
-Each run writes a fresh workspace under `outputs/`. Pass `--work` to choose
+Omit `--quick` to use the larger SmolLM2 settings. Each run writes a fresh
+workspace under `outputs/`. Pass `--work` to choose
 a different location. The local MLflow store defaults to
 `sqlite:///outputs/mlflow.db`. Registry staging requires a matching frozen
 slice and an execution score at least as high as the champion. Moving the

@@ -2,6 +2,7 @@ import sys
 from pathlib import Path
 
 import pytest
+import yaml
 
 from sqlpilot import pipeline
 from sqlpilot.data import read_json, write_json
@@ -52,3 +53,30 @@ def test_full_pipeline_wires_beta_runs_exports_and_reports(
     register = next(cmd for cmd in commands if "register" in cmd)
     assert register[register.index("--base") + 1].endswith(base)
     assert any("gguf" in cmd and "--reference" in cmd for cmd in commands)
+
+
+def test_quick_profile_preserves_frozen_slice_and_bounds_compute(tmp_path, monkeypatch):
+    work = tmp_path / "quick"
+    monkeypatch.setattr(
+        sys, "argv", ["pipeline", "--model", "cached", "--work", str(work), "--quick"]
+    )
+    commands = []
+
+    def run(command, *, env, check):
+        assert check and env["HF_HUB_OFFLINE"] == "1"
+        commands.append(command)
+        if "--predictions" in command:
+            output = Path(command[command.index("--output") + 1])
+            write_json(output, {"overall": {"execution_accuracy": 0.0}})
+
+    monkeypatch.setattr(pipeline.subprocess, "run", run)
+    monkeypatch.setattr(pipeline.platform, "platform", lambda: "test")
+    pipeline.main()
+    baseline = yaml.safe_load((work / "baseline.yaml").read_text())
+    training = yaml.safe_load((work / "training.yaml").read_text())
+    assert baseline["slice_size"] == 100
+    assert training["steps"] == 8
+    assert all("--limit" not in cmd for cmd in commands if "--predictions" in cmd)
+    report = read_json(work / "reports/timing.json")
+    assert report["profile"] == "quick" and report["device"] == "cpu"
+    assert report["selected_evaluation"] == "sft-eval"

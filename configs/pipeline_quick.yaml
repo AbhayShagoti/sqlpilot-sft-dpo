@@ -1,0 +1,15 @@
+generation:
+  max_new_tokens: 24
+  batch_size: 8
+  threads: 4
+training:
+  max_length: 384
+  train_examples: 16
+  validation_examples: 8
+  steps: 8
+  batch_size: 1
+  gradient_accumulation: 2
+  logging_steps: 2
+mining_examples: 8
+dpo_steps: 4
+benchmark_examples: 6

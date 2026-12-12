@@ -35,7 +35,7 @@ PIPELINE_EXTRAS = --extra train --extra tracking --extra onnx
 
 .PHONY: pipeline-small pipeline-full up down logs docker-build loadtest
 pipeline-small:
-	uv run $(PIPELINE_EXTRAS) python -m sqlpilot.pipeline --model "$(PIPELINE_MODEL)" --device "$(DEVICE)"
+	uv run $(PIPELINE_EXTRAS) python -m sqlpilot.pipeline --quick --model "$(PIPELINE_MODEL)" --device "$(DEVICE)"
 pipeline-full:
 	uv run $(PIPELINE_EXTRAS) python -m sqlpilot.pipeline --full --work outputs/pipeline-full --model "$(FULL_MODEL)" --device "$(DEVICE)"
 up:

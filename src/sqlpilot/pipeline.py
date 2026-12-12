@@ -9,6 +9,8 @@ import time
 from pathlib import Path
 from typing import Any
 
+import yaml
+
 from .data import read_json, write_json
 
 
@@ -19,15 +21,39 @@ def main() -> None:
     )
     parser.add_argument("--work", type=Path, default=Path("outputs/pipeline-small"))
     parser.add_argument("--full", action="store_true")
+    parser.add_argument(
+        "--quick", action="store_true", help="Use the bounded CPU acceptance profile"
+    )
     parser.add_argument("--device", choices=["cpu", "cuda"], default="cpu")
     parser.add_argument("--llama-dir", type=Path)
     parser.add_argument("--quantizer", type=Path)
     args = parser.parse_args()
+    if args.quick and args.full:
+        parser.error("--quick and --full are mutually exclusive")
+    pipeline_started = time.monotonic()
     args.work.mkdir(parents=True)
     reports = args.work / "reports"
     timings: dict[str, float] = {}
     env = {**os.environ, "HF_HUB_OFFLINE": "1", "HF_DATASETS_OFFLINE": "1"}
     train_config = "configs/sft_full.yaml" if args.full else "configs/sft_small.yaml"
+    baseline_config = "configs/baseline.yaml"
+    mining_examples = 2000 if args.full else 50
+    dpo_steps = 100 if args.full else 20
+    benchmark_limit = 20
+    if args.quick:
+        profile = yaml.safe_load(Path("configs/pipeline_quick.yaml").read_text())
+        for source, overrides, destination in (
+            (baseline_config, profile["generation"], args.work / "baseline.yaml"),
+            (train_config, profile["training"], args.work / "training.yaml"),
+        ):
+            settings = yaml.safe_load(Path(source).read_text())
+            settings.update(overrides)
+            destination.write_text(yaml.safe_dump(settings), encoding="utf-8")
+        baseline_config = str(args.work / "baseline.yaml")
+        train_config = str(args.work / "training.yaml")
+        mining_examples = profile["mining_examples"]
+        dpo_steps = profile["dpo_steps"]
+        benchmark_limit = profile["benchmark_examples"]
 
     def stage(name: str, module: str, *options: str) -> None:
         print(f"Running {name}", flush=True)
@@ -57,6 +83,8 @@ def main() -> None:
         stage(
             name,
             "sqlpilot",
+            "--config",
+            baseline_config,
             "baseline",
             "--model",
             model,
@@ -96,6 +124,8 @@ def main() -> None:
     stage(
         "preferences",
         "sqlpilot.preferences",
+        "--config",
+        baseline_config,
         "--model",
         args.model,
         "--adapter",
@@ -103,7 +133,7 @@ def main() -> None:
         "--device",
         args.device,
         "--examples",
-        "2000" if args.full else "50",
+        str(mining_examples),
         "--output",
         pairs,
         "--report",
@@ -138,7 +168,7 @@ def main() -> None:
             "--config",
             train_config,
             "--steps",
-            "100" if args.full else "20",
+            str(dpo_steps),
             "--beta",
             beta,
             "--output",
@@ -243,6 +273,10 @@ def main() -> None:
         stage(
             f"bench-{backend}",
             "sqlpilot.benchmark",
+            "--config",
+            baseline_config,
+            "--limit",
+            str(benchmark_limit),
             "--backend",
             backend,
             "--model",
@@ -256,6 +290,10 @@ def main() -> None:
         stage(
             "bench-gguf",
             "sqlpilot.benchmark",
+            "--config",
+            baseline_config,
+            "--limit",
+            str(benchmark_limit),
             "--backend",
             "gguf",
             "--model",
@@ -271,7 +309,12 @@ def main() -> None:
     summary: dict[str, Any] = {
         "machine": platform.platform(),
         "stages_seconds": timings,
-        "total_seconds": sum(timings.values()),
+        "total_seconds": time.monotonic() - pipeline_started,
+        "profile": "quick" if args.quick else "full" if args.full else "small",
+        "device": args.device,
+        "mining_examples": mining_examples,
+        "dpo_steps": dpo_steps,
+        "benchmark_examples": benchmark_limit,
         "selected_evaluation": evaluation,
     }
     write_json(Path(report("timing")), summary)
