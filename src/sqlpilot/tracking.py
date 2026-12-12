@@ -79,6 +79,8 @@ def main() -> None:
         print("Evaluation gate passed")
         return
 
+    # MLflow's emoji status output can fail in redirected Windows consoles.
+    os.environ.setdefault("MLFLOW_SUPPRESS_PRINTING_URL_TO_STDOUT", "true")
     import mlflow
 
     uri = os.getenv("MLFLOW_TRACKING_URI", "sqlite:///outputs/mlflow.db")
