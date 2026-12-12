@@ -81,6 +81,54 @@ The SmolLM2 run has a [training report](reports/sft_small_training.json),
 an [adapter evaluation](reports/sft_smollm2_slice.md), and an
 [untrained control](reports/sft_smollm2_control.md) run with the same CUDA setup.
 
+## Preference training and export
+
+```mermaid
+flowchart LR
+  A[Spider and SQLite] --> B[LoRA SFT]
+  B --> C[Sample SQL and compare results]
+  C --> D[LoRA DPO]
+  D --> E[Frozen-slice evaluation and MLflow gate]
+  E --> F[Merged weights and quantized export]
+  F --> G[FastAPI and benchmarks]
+```
+
+`make pipeline-small` uses the cached SmolLM2 snapshot under
+`models/SmolLM2-135M-Instruct`. `make pipeline-full` uses the Qwen snapshot
+and evaluates both DPO beta values. On Windows, run the equivalent CLI in
+PowerShell.
+
+```sh
+uv run --extra train --extra tracking --extra onnx python -m sqlpilot.pipeline --model models/SmolLM2-135M-Instruct
+```
+
+Each run writes a fresh workspace under `outputs/`. Pass `--work` to choose
+a different location. The local MLflow store defaults to
+`sqlite:///outputs/mlflow.db`. Registry staging requires a matching frozen
+slice and an execution score at least as high as the champion. Moving the
+champion alias is a manual step through `python -m sqlpilot.tracking promote`.
+
+ONNX export produces an int8 model and benchmark report. Supply
+`--llama-dir` and `--quantizer` to enable GGUF Q4_K_M export and benchmarks.
+The GGUF benchmark also requires the `gguf` extra.
+
+## Serving
+
+```sh
+uv run --extra train --extra serve python -m sqlpilot.serve --model outputs/pipeline-small/merged
+```
+
+Use `POST /v1/chat/completions` with `model` and `messages`. Optional `db_id`
+selects a local Spider schema, and `execute: true` returns result rows from
+read-only SQLite. Enable `stream` for SSE. The server checks complete model
+output before emitting SQL over the stream. Health and Prometheus metrics
+are available at `/healthz` and `/metrics`.
+
+For Compose, place merged model weights in `models/merged-dpo` and set
+`MLFLOW_DB_PASSWORD`, `MINIO_USER`, and `MINIO_PASSWORD` in the local `.env`.
+`make up` starts the API, MLflow, PostgreSQL, MinIO, Prometheus, and Grafana.
+See the [model card](MODEL_CARD.md) for data attribution and limitations.
+
 ## Checks
 
 ```sh
