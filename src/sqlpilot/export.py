@@ -1,0 +1,135 @@
+"""Export a merged model to ONNX int8 or llama.cpp Q4_K_M."""
+
+import argparse
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+from .baseline import load_tokenizer
+from .data import write_json
+
+
+def onnx(model: Path, output: Path, preset: str) -> Path:
+    from optimum.onnxruntime import ORTModelForCausalLM, ORTQuantizer
+    from optimum.onnxruntime.configuration import AutoQuantizationConfig
+
+    fp32 = output / "fp32"
+    int8 = output / "int8"
+    ORTModelForCausalLM.from_pretrained(model, export=True).save_pretrained(fp32)
+    quantization = getattr(AutoQuantizationConfig, preset)(
+        is_static=False, per_channel=False
+    )
+    for graph in fp32.glob("*.onnx"):
+        quantizer = ORTQuantizer.from_pretrained(fp32, file_name=graph.name)
+        quantizer.quantize(
+            save_dir=int8, quantization_config=quantization, file_suffix=""
+        )
+    load_tokenizer(str(model)).save_pretrained(int8)
+    return int8
+
+
+def gguf(model: Path, output: Path, llama_dir: Path, quantizer: Path) -> Path:
+    output.mkdir(parents=True, exist_ok=True)
+    f16 = output / "model-f16.gguf"
+    q4 = output / "model-Q4_K_M.gguf"
+    subprocess.run(
+        [
+            sys.executable,
+            str(llama_dir / "convert_hf_to_gguf.py"),
+            str(model),
+            "--outfile",
+            str(f16),
+            "--outtype",
+            "f16",
+        ],
+        check=True,
+    )
+    subprocess.run([str(quantizer.resolve()), str(f16), str(q4), "Q4_K_M"], check=True)
+    return q4
+
+
+class GGUF:
+    def __init__(
+        self, model: str, tokenizer: str, threads: int, max_tokens: int
+    ) -> None:
+        from llama_cpp import Llama
+
+        self.model = Llama(
+            model_path=model, n_threads=threads, n_ctx=4096, verbose=False
+        )
+        self.tokenizer = load_tokenizer(tokenizer)
+        self.max_tokens = max_tokens
+
+    def generate(
+        self, prompts: list[list[dict[str, str]]]
+    ) -> list[tuple[str, int, float]]:
+        from time import perf_counter
+
+        results = []
+        for prompt in prompts:
+            text = self.tokenizer.apply_chat_template(
+                prompt, tokenize=False, add_generation_prompt=True
+            )
+            start = perf_counter()
+            result = self.model(
+                text,
+                max_tokens=self.max_tokens,
+                temperature=0,
+                stop=["<|im_end|>", "<|endoftext|>"],
+            )
+            results.append(
+                (
+                    result["choices"][0]["text"],
+                    result["usage"]["completion_tokens"],
+                    (perf_counter() - start) * 1000,
+                )
+            )
+        return results
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("backend", choices=["onnx", "gguf"])
+    parser.add_argument("--model", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--report", type=Path, required=True)
+    parser.add_argument(
+        "--preset", choices=["avx2", "avx512_vnni", "arm64"], default="avx2"
+    )
+    parser.add_argument("--llama-dir", type=Path)
+    parser.add_argument("--quantizer", type=Path)
+    args = parser.parse_args()
+    if args.backend == "gguf":
+        if not args.llama_dir or not args.quantizer:
+            write_json(
+                args.report,
+                {
+                    "backend": "gguf",
+                    "status": "skipped",
+                    "reason": "llama.cpp converter and quantizer paths were not supplied",
+                },
+            )
+            print("GGUF export skipped. Supply --llama-dir and --quantizer.")
+            return
+        result = gguf(args.model, args.output, args.llama_dir, args.quantizer)
+    else:
+        result = onnx(args.model, args.output, args.preset)
+    files = (
+        [result]
+        if result.is_file()
+        else [path for path in result.rglob("*") if path.is_file()]
+    )
+    write_json(
+        args.report,
+        {
+            "backend": args.backend,
+            "status": "exported",
+            "path": os.fspath(result),
+            "bytes": sum(path.stat().st_size for path in files),
+        },
+    )
+
+
+if __name__ == "__main__":
+    main()
