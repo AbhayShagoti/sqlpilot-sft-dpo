@@ -1,9 +1,36 @@
 import sys
+from io import BytesIO
 from pathlib import Path
 from types import SimpleNamespace
 
 from sqlpilot import export
 from sqlpilot.data import read_json
+
+
+def test_gguf_uses_local_server_without_loading_a_python_backend(monkeypatch):
+    import json
+    import urllib.request
+
+    def request(url, *, timeout):
+        assert url.full_url == "http://127.0.0.1:8080/completion"
+        assert timeout > 0
+        assert json.loads(url.data)["n_predict"] == 16
+        return BytesIO(b'{"content":"SELECT 1","timings":{"predicted_n":3}}')
+
+    monkeypatch.setattr(urllib.request, "urlopen", request)
+    monkeypatch.setattr(
+        export,
+        "load_tokenizer",
+        lambda model: SimpleNamespace(
+            apply_chat_template=lambda *args, **kwargs: "prompt"
+        ),
+    )
+    model = export.GGUF("weights", "tokenizer", 2, 16, server="http://127.0.0.1:8080")
+    text, tokens, latency = model.generate([[{"role": "user", "content": "question"}]])[
+        0
+    ]
+    assert (text, tokens) == ("SELECT 1", 3)
+    assert latency >= 0
 
 
 def test_gguf_export_calls_converter_and_quantizer(tmp_path, monkeypatch):
