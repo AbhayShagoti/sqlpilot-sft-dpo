@@ -1,0 +1,15 @@
+{
+  "dpo_small_0.1_slice.predictions.json": {
+    "wins": 0,
+    "losses": 0,
+    "ties": 100,
+    "win_rate": null
+  },
+  "dpo_small_0.3_slice.predictions.json": {
+    "wins": 0,
+    "losses": 0,
+    "ties": 100,
+    "win_rate": null
+  },
+  "mlflow_run_id": "f8a90597d2a24d6f83f79a124c93a614"
+}

@@ -1,0 +1,79 @@
+{
+  "base": "models/merged-sft",
+  "beta": 0.3,
+  "pairs": 50,
+  "steps": 20,
+  "train_loss": 0.6899157881736755,
+  "history": [
+    {
+      "loss": 0.6937,
+      "grad_norm": 3.3627803325653076,
+      "learning_rate": 8.000000000000001e-06,
+      "rewards/chosen": -9.312573638453614e-06,
+      "rewards/rejected": 0.0010341026354581118,
+      "rewards/accuracies": 0.25,
+      "rewards/margins": -0.0010434152791276574,
+      "logps/chosen": -34.86030960083008,
+      "logps/rejected": -22.971263885498047,
+      "logits/chosen": 5.818820476531982,
+      "logits/rejected": 6.003267765045166,
+      "epoch": 0.4,
+      "step": 5
+    },
+    {
+      "loss": 0.6929,
+      "grad_norm": 3.5288500785827637,
+      "learning_rate": 5.500000000000001e-06,
+      "rewards/chosen": 0.00230953237041831,
+      "rewards/rejected": 0.0017943192506209016,
+      "rewards/accuracies": 0.550000011920929,
+      "rewards/margins": 0.0005152129451744258,
+      "logps/chosen": -31.284473419189453,
+      "logps/rejected": -25.418365478515625,
+      "logits/chosen": 6.622668266296387,
+      "logits/rejected": 6.357859134674072,
+      "epoch": 0.8,
+      "step": 10
+    },
+    {
+      "loss": 0.6875,
+      "grad_norm": 3.3778839111328125,
+      "learning_rate": 3e-06,
+      "rewards/chosen": 0.005683772265911102,
+      "rewards/rejected": -0.0061029596254229546,
+      "rewards/accuracies": 0.6666666865348816,
+      "rewards/margins": 0.011786730960011482,
+      "logps/chosen": -40.88661575317383,
+      "logps/rejected": -25.55446434020996,
+      "logits/chosen": 5.8150200843811035,
+      "logits/rejected": 6.496504783630371,
+      "epoch": 1.16,
+      "step": 15
+    },
+    {
+      "loss": 0.6855,
+      "grad_norm": 2.990945339202881,
+      "learning_rate": 5.000000000000001e-07,
+      "rewards/chosen": 0.014417911879718304,
+      "rewards/rejected": -0.0009671974694356322,
+      "rewards/accuracies": 0.800000011920929,
+      "rewards/margins": 0.01538510899990797,
+      "logps/chosen": -32.611637115478516,
+      "logps/rejected": -22.575519561767578,
+      "logits/chosen": 5.727145195007324,
+      "logits/rejected": 5.774909019470215,
+      "epoch": 1.56,
+      "step": 20
+    },
+    {
+      "train_runtime": 233.71,
+      "train_samples_per_second": 0.342,
+      "train_steps_per_second": 0.086,
+      "total_flos": 0.0,
+      "train_loss": 0.6899157881736755,
+      "epoch": 1.56,
+      "step": 20
+    }
+  ],
+  "mlflow_run_id": "eb2b2162cd9d4aff8580dec5871e69d2"
+}

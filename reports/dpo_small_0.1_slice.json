@@ -1,0 +1,62 @@
+{
+  "adapter": "models/dpo-small-0.1",
+  "adapter_sha256": "0940dcf5d25776980e3d8e4896982f8b5d8e43303ad737f6592659a2db6b5bfe",
+  "model": "merged-sft",
+  "split": "slice",
+  "device": "cuda",
+  "limit": null,
+  "model_revision": null,
+  "config_sha256": "932d5ccfcf4f8eab37da19bbbf9964d7ec5995ee624f1ec05ae87fa6956163c4",
+  "dataset_sha256": "00636695dabed6b5f4b8328a16b13e069a2f16591d5efcce57660669c85b121b",
+  "evaluation_sha256": "207b02d55c31f533910094a8e305f222c93326571d77191fc131c7abbeebec8a",
+  "git_commit": "7bcef18c019caed9501144b6b2d0801e1912ce1e",
+  "timestamp": "2026-12-12T06:31:28.974560+00:00",
+  "overall": {
+    "n": 100,
+    "execution_accuracy": 0.07,
+    "exact_match": 0.05,
+    "valid_sql_rate": 0.31,
+    "extraction_rate": 0.0,
+    "mean_generation_ms": 1643.7174930000003,
+    "mean_generated_tokens": 20.61
+  },
+  "by_difficulty": {
+    "easy": {
+      "n": 23,
+      "execution_accuracy": 0.13043478260869565,
+      "exact_match": 0.13043478260869565,
+      "valid_sql_rate": 0.391304347826087,
+      "extraction_rate": 0.0,
+      "mean_generation_ms": 1827.0015592391323,
+      "mean_generated_tokens": 20.347826086956523
+    },
+    "extra": {
+      "n": 13,
+      "execution_accuracy": 0.0,
+      "exact_match": 0.0,
+      "valid_sql_rate": 0.07692307692307693,
+      "extraction_rate": 0.0,
+      "mean_generation_ms": 1476.8898596153847,
+      "mean_generated_tokens": 27.0
+    },
+    "hard": {
+      "n": 22,
+      "execution_accuracy": 0.0,
+      "exact_match": 0.0,
+      "valid_sql_rate": 0.2727272727272727,
+      "extraction_rate": 0.0,
+      "mean_generation_ms": 1619.3306687500008,
+      "mean_generated_tokens": 16.636363636363637
+    },
+    "medium": {
+      "n": 42,
+      "execution_accuracy": 0.09523809523809523,
+      "exact_match": 0.047619047619047616,
+      "valid_sql_rate": 0.35714285714285715,
+      "extraction_rate": 0.0,
+      "mean_generation_ms": 1607.7588226190487,
+      "mean_generated_tokens": 20.857142857142858
+    }
+  },
+  "mlflow_run_id": "6ad5d954fe7245829d431135e10908d9"
+}

@@ -113,6 +113,10 @@ ONNX export produces an int8 model and benchmark report. Supply
 Q4_K_M conversion. Add the `gguf` extra for GGUF inference and benchmarks.
 
 The local SmolLM2 run produced [execution-verified preferences](reports/preferences_small.json).
+On the frozen Spider slice, [SFT](reports/sft_smollm2_slice.md) and
+[both DPO runs](reports/dpo_small_ablation.json) answered the same questions
+correctly. The individual DPO reports cover
+[beta 0.1](reports/dpo_small_0.1_slice.md) and [beta 0.3](reports/dpo_small_0.3_slice.md).
 Backend reports compare the same 20 SQLite questions using
 [PyTorch FP32](reports/bench_torch_sft.json), [ONNX int8](reports/bench_onnx_sft.json),
 and [GGUF Q4_K_M](reports/bench_gguf_sft.json). Latency depends on the runtime
@@ -133,8 +137,10 @@ The [local GGUF load smoke](reports/loadtest_gguf.json) uses one Locust user.
 
 Compose uses the model under `outputs/pipeline-small/merged` by default.
 Set `SQLPILOT_MODEL_DIR` to use a different merged model directory. Set
-`MLFLOW_DB_PASSWORD`, `MINIO_USER`, and `MINIO_PASSWORD` in the local `.env`.
-`make up` starts the API, MLflow, PostgreSQL, MinIO, Prometheus, and Grafana.
+`MLFLOW_DB_PASSWORD`, `SQLPILOT_S3_ACCESS_KEY`, and
+`SQLPILOT_S3_SECRET_KEY` in the local `.env`. Use a hex password for
+PostgreSQL so it can be passed directly in the MLflow connection URI.
+`make up` starts the API, MLflow, PostgreSQL, SeaweedFS, Prometheus, and Grafana.
 See the [model card](MODEL_CARD.md) for data attribution and limitations.
 
 ## Checks
