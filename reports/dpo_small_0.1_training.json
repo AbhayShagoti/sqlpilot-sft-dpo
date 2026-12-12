@@ -74,5 +74,6 @@
       "epoch": 1.56,
       "step": 20
     }
-  ]
+  ],
+  "mlflow_run_id": "912e078177c5412dbe06054ca3d3def8"
 }
