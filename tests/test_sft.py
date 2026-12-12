@@ -1,6 +1,8 @@
 import sys
 from types import SimpleNamespace
 
+import pytest
+
 from sqlpilot import sft
 from sqlpilot.data import read_json, write_json
 
@@ -9,6 +11,36 @@ class Tokenizer:
     def apply_chat_template(self, messages, tokenize):
         assert tokenize
         return messages[-1]["content"].split()
+
+
+def test_qwen_completion_logits_preserve_loss_with_padding():
+    torch = pytest.importorskip("torch")
+    transformers = pytest.importorskip("transformers")
+    torch.manual_seed(42)
+    model = transformers.Qwen2ForCausalLM(
+        transformers.Qwen2Config(
+            vocab_size=64,
+            hidden_size=32,
+            intermediate_size=64,
+            num_hidden_layers=1,
+            num_attention_heads=4,
+            num_key_value_heads=2,
+        )
+    ).eval()
+    inputs = {
+        "input_ids": torch.tensor([[1, 2, 3, 4, 5, 6], [7, 8, 9, 10, 11, 0]]),
+        "attention_mask": torch.tensor([[1, 1, 1, 1, 1, 1], [1, 1, 1, 1, 1, 0]]),
+        "labels": torch.tensor(
+            [[-100, -100, -100, -100, 5, 6], [-100, -100, -100, 10, 11, -100]]
+        ),
+    }
+    optimized = sft.completion_logits_inputs(inputs)
+    assert optimized["logits_to_keep"] == 4
+    with torch.inference_mode():
+        expected = model(**inputs)
+        actual = model(**optimized)
+    torch.testing.assert_close(expected.loss, actual.loss)
+    torch.testing.assert_close(expected.logits[:, -4:], actual.logits)
 
 
 def test_training_reads_only_train_and_validation(tmp_path, monkeypatch):

@@ -36,6 +36,20 @@ def training_examples(
     return examples, too_long
 
 
+def completion_logits_inputs(inputs: dict[str, Any]) -> dict[str, Any]:
+    labels = inputs["labels"]
+    supervised = labels.ne(-100).any(dim=0).nonzero(as_tuple=True)[0]
+    if supervised.numel() == 0:
+        return inputs
+    # The token before the first SQL token predicts that first token.
+    start = max(0, int(supervised[0].item()) - 1)
+    return {
+        **inputs,
+        "labels": labels[:, start:],
+        "logits_to_keep": labels.shape[1] - start,
+    }
+
+
 def train(
     config_path: Path,
     output: Path,
@@ -89,7 +103,32 @@ def train(
         base, revision=revision, dtype=torch.float16 if use_gpu else torch.float32
     )
     model.config.use_cache = False
-    trainer = SFTTrainer(
+    trainer_class = SFTTrainer
+    if config.get("completion_logits_only"):
+        from transformers import Trainer
+
+        if model.config.model_type != "qwen2":
+            raise ValueError("Completion-only logits are enabled for Qwen2 models")
+
+        class QwenSFTTrainer(SFTTrainer):  # type: ignore[misc]
+            def compute_loss(
+                self,
+                model: Any,
+                inputs: dict[str, Any],
+                return_outputs: bool = False,
+                num_items_in_batch: Any = None,
+            ) -> Any:
+                # TRL's auxiliary token metrics expect logits for the entire prompt.
+                return Trainer.compute_loss(
+                    self,
+                    model,
+                    completion_logits_inputs(inputs),
+                    return_outputs=return_outputs,
+                    num_items_in_batch=num_items_in_batch,
+                )
+
+        trainer_class = QwenSFTTrainer
+    trainer = trainer_class(
         model=model,
         processing_class=tokenizer,
         train_dataset=Dataset.from_list(splits["train"]),

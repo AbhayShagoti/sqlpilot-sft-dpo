@@ -7,6 +7,7 @@ threads: 4
 train_examples: null
 validation_examples: null
 max_length: 1024
+completion_logits_only: true
 steps: null
 batch_size: 1
 gradient_accumulation: 8
