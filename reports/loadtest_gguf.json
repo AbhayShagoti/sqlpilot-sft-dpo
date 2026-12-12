@@ -1,0 +1,10 @@
+{
+  "backend": "gguf",
+  "users": 1,
+  "duration_setting_seconds": 90,
+  "requests": 64,
+  "failures": 0,
+  "requests_per_second": 0.7403957088736196,
+  "p95_ms": 2200.0,
+  "mlflow_run_id": "62be72949074445f859e1f194c5ad1fa"
+}
