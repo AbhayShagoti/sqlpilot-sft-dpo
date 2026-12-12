@@ -109,8 +109,8 @@ slice and an execution score at least as high as the champion. Moving the
 champion alias is a manual step through `python -m sqlpilot.tracking promote`.
 
 ONNX export produces an int8 model and benchmark report. Supply
-`--llama-dir` and `--quantizer` to enable GGUF Q4_K_M export and benchmarks.
-The GGUF benchmark also requires the `gguf` extra.
+`--llama-dir` and `--quantizer` with the `gguf-export` extra to enable GGUF
+Q4_K_M conversion. Add the `gguf` extra for GGUF inference and benchmarks.
 
 ## Serving
 

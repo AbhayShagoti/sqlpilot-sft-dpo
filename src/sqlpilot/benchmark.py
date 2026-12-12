@@ -34,6 +34,12 @@ def main() -> None:
     parser.add_argument("--backend", choices=["torch", "onnx", "gguf"], required=True)
     parser.add_argument("--model", required=True)
     parser.add_argument("--tokenizer")
+    parser.add_argument("--gguf-server", help="Optional llama-server HTTP URL")
+    parser.add_argument(
+        "--server-pid",
+        type=int,
+        help="Process ID of the local llama-server for memory measurement",
+    )
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--limit", type=int, default=20)
     parser.add_argument("--reference", type=Path)
@@ -48,7 +54,11 @@ def main() -> None:
         if not args.tokenizer:
             parser.error("GGUF requires --tokenizer")
         model = GGUF(
-            args.model, args.tokenizer, config["threads"], config["max_new_tokens"]
+            args.model,
+            args.tokenizer,
+            config["threads"],
+            config["max_new_tokens"],
+            server=args.gguf_server,
         )
     else:
         model = Baseline(
@@ -61,17 +71,21 @@ def main() -> None:
     model.generate([rows[0]["prompt"]])
     scored = evaluate(rows, model, Path(config["spider_root"]), config)
     summary = summarize(scored)
-    process = psutil.Process()
+    process = (
+        psutil.Process(args.server_pid)
+        if args.gguf_server and args.server_pid
+        else psutil.Process()
+    )
     path = Path(args.model)
     files = [path] if path.is_file() else list(path.rglob("*"))
-    memory = process.memory_info()
+    memory = process.memory_info() if not args.gguf_server or args.server_pid else None
     report: dict[str, Any] = {
         "backend": args.backend,
         "model": args.model,
         "machine": platform.platform(),
         "threads": config["threads"],
         "example_ids": [row["id"] for row in rows],
-        "rss_bytes": memory.rss,
+        "rss_bytes": memory.rss if memory else None,
         "peak_rss_bytes": getattr(memory, "peak_wset", None),
         "model_bytes": sum(file.stat().st_size for file in files if file.is_file()),
         "overall": summary,

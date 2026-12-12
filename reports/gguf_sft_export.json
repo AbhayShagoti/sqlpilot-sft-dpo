@@ -1,0 +1,7 @@
+{
+  "backend": "gguf",
+  "status": "exported",
+  "path": "models\\gguf-sft\\model-Q4_K_M.gguf",
+  "bytes": 105454016,
+  "mlflow_run_id": "bf76911c3b8a464b91fc086e1a57f607"
+}

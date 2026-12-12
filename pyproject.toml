@@ -17,6 +17,7 @@ tracking = ["mlflow", "psycopg2-binary", "boto3"]
 serve = ["fastapi", "uvicorn", "prometheus-client"]
 onnx = ["optimum-onnx[onnxruntime]", "transformers>=4.57,<5", "torch", "psutil"]
 gguf = ["llama-cpp-python"]
+gguf-export = ["sentencepiece"]
 load = ["locust"]
 
 [dependency-groups]

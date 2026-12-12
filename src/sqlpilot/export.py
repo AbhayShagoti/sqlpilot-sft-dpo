@@ -51,20 +51,30 @@ def gguf(model: Path, output: Path, llama_dir: Path, quantizer: Path) -> Path:
 
 class GGUF:
     def __init__(
-        self, model: str, tokenizer: str, threads: int, max_tokens: int
+        self,
+        model: str,
+        tokenizer: str,
+        threads: int,
+        max_tokens: int,
+        server: str | None = None,
     ) -> None:
-        from llama_cpp import Llama
+        self.server = server
+        self.model = None
+        if server is None:
+            from llama_cpp import Llama
 
-        self.model = Llama(
-            model_path=model, n_threads=threads, n_ctx=4096, verbose=False
-        )
+            self.model = Llama(
+                model_path=model, n_threads=threads, n_ctx=4096, verbose=False
+            )
         self.tokenizer = load_tokenizer(tokenizer)
         self.max_tokens = max_tokens
 
     def generate(
         self, prompts: list[list[dict[str, str]]]
     ) -> list[tuple[str, int, float]]:
+        import json
         from time import perf_counter
+        from urllib.request import Request, urlopen
 
         results = []
         for prompt in prompts:
@@ -72,19 +82,36 @@ class GGUF:
                 prompt, tokenize=False, add_generation_prompt=True
             )
             start = perf_counter()
-            result = self.model(
-                text,
-                max_tokens=self.max_tokens,
-                temperature=0,
-                stop=["<|im_end|>", "<|endoftext|>"],
-            )
-            results.append(
-                (
+            stop = ["<|im_end|>", "<|endoftext|>"]
+            if self.model is not None:
+                result = self.model(
+                    text, max_tokens=self.max_tokens, temperature=0, stop=stop
+                )
+                if not isinstance(result, dict):
+                    raise TypeError("Expected a complete GGUF response")
+                answer, count = (
                     result["choices"][0]["text"],
                     result["usage"]["completion_tokens"],
-                    (perf_counter() - start) * 1000,
                 )
-            )
+            else:
+                body = {
+                    "prompt": text,
+                    "n_predict": self.max_tokens,
+                    "temperature": 0,
+                    "stop": stop,
+                    "cache_prompt": False,
+                }
+                request = Request(
+                    f"{self.server}/completion",
+                    data=json.dumps(body).encode(),
+                    headers={"Content-Type": "application/json"},
+                    method="POST",
+                )
+                with urlopen(request, timeout=120) as response:
+                    response_json = json.load(response)
+                answer = response_json["content"]
+                count = response_json["timings"]["predicted_n"]
+            results.append((answer, count, (perf_counter() - start) * 1000))
         return results
 
 
