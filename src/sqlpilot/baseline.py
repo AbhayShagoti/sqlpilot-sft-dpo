@@ -25,6 +25,7 @@ class Baseline:
         max_tokens: int,
         *,
         adapter: Path | None = None,
+        backend: str = "torch",
     ) -> None:
         import torch
         from transformers import AutoModelForCausalLM
@@ -33,17 +34,25 @@ class Baseline:
         self.torch = torch
         self.device = device
         self.max_tokens = max_tokens
+        self.model: Any
         self.tokenizer = load_tokenizer(model)
         dtype = torch.float16 if device == "cuda" else torch.float32
+        if backend == "onnx":
+            from optimum.onnxruntime import ORTModelForCausalLM
+
+            if adapter or device != "cpu":
+                raise ValueError("ONNX expects merged weights and CPU")
+            self.model = ORTModelForCausalLM.from_pretrained(model)
+            return
         loaded = AutoModelForCausalLM.from_pretrained(model, dtype=dtype)
         if adapter is not None:
             from peft import PeftModel
 
             loaded = PeftModel.from_pretrained(loaded, adapter)
-        self.model: Any = loaded.to(device).eval()
+        self.model = loaded.to(device).eval()
 
     def generate(
-        self, prompts: list[list[dict[str, str]]]
+        self, prompts: list[list[dict[str, str]]], **generation: Any
     ) -> list[tuple[str, int, float]]:
         encoded = self.tokenizer.apply_chat_template(
             prompts, tokenize=False, add_generation_prompt=True
@@ -52,10 +61,11 @@ class Baseline:
             encoded, padding=True, add_special_tokens=False, return_tensors="pt"
         ).to(self.device)
         started = time.perf_counter()
+        generation.setdefault("do_sample", False)
         with self.torch.inference_mode():
             output = self.model.generate(
                 **batch,
-                do_sample=False,
+                **generation,
                 max_new_tokens=self.max_tokens,
                 pad_token_id=self.tokenizer.pad_token_id,
             )
