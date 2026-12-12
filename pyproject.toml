@@ -20,7 +20,7 @@ gguf = ["llama-cpp-python"]
 load = ["locust"]
 
 [dependency-groups]
-dev = ["ruff", "mypy", "types-PyYAML", "pytest", "pytest-cov", "pre-commit"]
+dev = ["ruff", "mypy", "types-PyYAML", "pytest", "pytest-cov", "pre-commit", "httpx"]
 
 [tool.ruff]
 target-version = "py311"

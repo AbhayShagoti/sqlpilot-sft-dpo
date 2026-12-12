@@ -2587,6 +2587,7 @@ train = [
 
 [package.dev-dependencies]
 dev = [
+    { name = "httpx" },
     { name = "mypy" },
     { name = "pre-commit" },
     { name = "pytest" },
@@ -2624,6 +2625,7 @@ provides-extras = ["baseline", "train", "tracking", "serve", "onnx", "gguf", "lo
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "httpx" },
     { name = "mypy" },
     { name = "pre-commit" },
     { name = "pytest" },
