@@ -112,6 +112,12 @@ ONNX export produces an int8 model and benchmark report. Supply
 `--llama-dir` and `--quantizer` with the `gguf-export` extra to enable GGUF
 Q4_K_M conversion. Add the `gguf` extra for GGUF inference and benchmarks.
 
+The local SmolLM2 run produced [execution-verified preferences](reports/preferences_small.json).
+Backend reports compare the same 20 SQLite questions using
+[PyTorch FP32](reports/bench_torch_sft.json), [ONNX int8](reports/bench_onnx_sft.json),
+and [GGUF Q4_K_M](reports/bench_gguf_sft.json). Latency depends on the runtime
+and hardware. Use the separate frozen-slice reports for model accuracy.
+
 ## Serving
 
 ```sh
@@ -123,6 +129,7 @@ selects a local Spider schema, and `execute: true` returns result rows from
 read-only SQLite. Enable `stream` for SSE. The server checks complete model
 output before emitting SQL over the stream. Health and Prometheus metrics
 are available at `/healthz` and `/metrics`.
+The [local GGUF load smoke](reports/loadtest_gguf.json) uses one Locust user.
 
 Compose uses the model under `outputs/pipeline-small/merged` by default.
 Set `SQLPILOT_MODEL_DIR` to use a different merged model directory. Set
@@ -133,8 +140,9 @@ See the [model card](MODEL_CARD.md) for data attribution and limitations.
 ## Checks
 
 ```sh
-uv run ruff check .
-uv run ruff format --check .
-uv run mypy src
-uv run pytest --cov=sqlpilot --cov-fail-under=80
+uv sync --locked --extra serve --extra tracking
+uv run --no-sync ruff check .
+uv run --no-sync ruff format --check .
+uv run --no-sync mypy src
+uv run --no-sync pytest --cov=sqlpilot --cov-fail-under=80
 ```

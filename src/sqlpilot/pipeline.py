@@ -167,7 +167,9 @@ def main() -> None:
     # Stage the best measured adapter. A registered champion still gates promotion.
     sft_score = read_json(Path(report("sft-eval")))["overall"]["execution_accuracy"]
     candidates.append((sft_score, sft, "sft-eval"))
-    _, adapter, evaluation = max(candidates, key=lambda candidate: candidate[0])
+    _, adapter, evaluation = max(
+        candidates, key=lambda candidate: (candidate[0], candidate[1] == sft)
+    )
     base = args.model if adapter == sft else merged_sft
     stage(
         "gate",

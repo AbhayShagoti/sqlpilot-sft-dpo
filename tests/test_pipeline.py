@@ -1,11 +1,19 @@
 import sys
 from pathlib import Path
 
+import pytest
+
 from sqlpilot import pipeline
 from sqlpilot.data import read_json, write_json
 
 
-def test_full_pipeline_wires_beta_runs_exports_and_reports(tmp_path, monkeypatch):
+@pytest.mark.parametrize(
+    ("dpo_score", "selected", "base"),
+    [(0.4, "dpo-0.3-eval", "merged-sft"), (0.2, "sft-eval", "cached")],
+)
+def test_full_pipeline_wires_beta_runs_exports_and_reports(
+    tmp_path, monkeypatch, dpo_score, selected, base
+):
     work = tmp_path / "full"
     monkeypatch.setattr(
         sys,
@@ -30,19 +38,17 @@ def test_full_pipeline_wires_beta_runs_exports_and_reports(tmp_path, monkeypatch
         commands.append(command)
         if "--predictions" in command:
             report = Path(command[command.index("--output") + 1])
-            accuracy = 0.4 if report.stem == "dpo-0.3-eval" else 0.2
+            accuracy = dpo_score if report.stem == "dpo-0.3-eval" else 0.2
             write_json(report, {"overall": {"execution_accuracy": accuracy}})
 
     monkeypatch.setattr(pipeline.subprocess, "run", run)
     monkeypatch.setattr(pipeline.platform, "platform", lambda: "test")
     pipeline.main()
-    assert (
-        read_json(work / "reports/timing.json")["selected_evaluation"] == "dpo-0.3-eval"
-    )
+    assert read_json(work / "reports/timing.json")["selected_evaluation"] == selected
     assert [cmd[cmd.index("--beta") + 1] for cmd in commands if "--beta" in cmd] == [
         "0.1",
         "0.3",
     ]
     register = next(cmd for cmd in commands if "register" in cmd)
-    assert register[register.index("--base") + 1].endswith("merged-sft")
+    assert register[register.index("--base") + 1].endswith(base)
     assert any("gguf" in cmd and "--reference" in cmd for cmd in commands)
