@@ -1,0 +1,10 @@
+{
+  "questions": 50,
+  "candidates_per_question": 4,
+  "pairs": 50,
+  "gold_failures": {},
+  "pass_at_k": 0.1,
+  "gold_fallback_pairs": 45,
+  "seed": 42,
+  "mlflow_run_id": "3e652864a1ff4374af3e0601db2366e7"
+}
