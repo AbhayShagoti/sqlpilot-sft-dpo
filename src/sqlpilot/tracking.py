@@ -3,6 +3,7 @@
 import argparse
 import math
 import os
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
@@ -30,6 +31,28 @@ def check_candidate(candidate: dict[str, Any], champion: dict[str, Any]) -> None
         raise ValueError("Candidate execution accuracy is below the champion")
 
 
+def tagged_report(tags: Mapping[str, str]) -> dict[str, Any]:
+    return {
+        "split": "slice",
+        "limit": None,
+        "evaluation_sha256": tags["evaluation_sha256"],
+        "dataset_sha256": tags["dataset_sha256"],
+        "overall": {"n": 100, "execution_accuracy": tags["execution_accuracy"]},
+    }
+
+
+def gate_against_champion(client: Any, name: str, candidate: dict[str, Any]) -> None:
+    from mlflow.exceptions import MlflowException
+
+    try:
+        champion = client.get_model_version_by_alias(name, "champion")
+    except MlflowException as error:
+        if error.error_code != "RESOURCE_DOES_NOT_EXIST":
+            raise
+    else:
+        check_candidate(candidate, tagged_report(champion.tags))
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--experiment", default="sqlpilot")
@@ -54,7 +77,6 @@ def main() -> None:
         return
 
     import mlflow
-    from mlflow.exceptions import MlflowException
 
     uri = os.getenv("MLFLOW_TRACKING_URI", "sqlite:///outputs/mlflow.db")
     Path("outputs").mkdir(exist_ok=True)
@@ -64,36 +86,7 @@ def main() -> None:
         staging = client.get_model_version_by_alias(args.name, "staging")
         if staging.version != args.version:
             raise ValueError("Only the staged version can become champion")
-        candidate = {
-            key: staging.tags[key] for key in ("evaluation_sha256", "dataset_sha256")
-        }
-        candidate.update(
-            split="slice",
-            limit=None,
-            overall={
-                "n": 100,
-                "execution_accuracy": staging.tags["execution_accuracy"],
-            },
-        )
-        try:
-            champion = client.get_model_version_by_alias(args.name, "champion")
-        except MlflowException as error:
-            if error.error_code != "RESOURCE_DOES_NOT_EXIST":
-                raise
-        else:
-            previous = {
-                key: champion.tags[key]
-                for key in ("evaluation_sha256", "dataset_sha256")
-            }
-            previous.update(
-                split="slice",
-                limit=None,
-                overall={
-                    "n": 100,
-                    "execution_accuracy": champion.tags["execution_accuracy"],
-                },
-            )
-            check_candidate(candidate, previous)
+        gate_against_champion(client, args.name, tagged_report(staging.tags))
         client.set_registered_model_alias(args.name, "champion", args.version)
         return
 
@@ -120,25 +113,7 @@ def main() -> None:
             tags = {key: report[key] for key in ("evaluation_sha256", "dataset_sha256")}
             tags["execution_accuracy"] = str(slice_score(report))
             tags["base_model"] = args.base
-            try:
-                champion = client.get_model_version_by_alias(args.name, "champion")
-            except MlflowException as error:
-                if error.error_code != "RESOURCE_DOES_NOT_EXIST":
-                    raise
-            else:
-                previous = {
-                    key: champion.tags[key]
-                    for key in ("evaluation_sha256", "dataset_sha256")
-                }
-                previous.update(
-                    split="slice",
-                    limit=None,
-                    overall={
-                        "n": 100,
-                        "execution_accuracy": champion.tags["execution_accuracy"],
-                    },
-                )
-                check_candidate(report, previous)
+            gate_against_champion(client, args.name, report)
             mlflow.log_artifacts(str(args.adapter), "adapter")
             version = mlflow.register_model(
                 f"runs:/{run.info.run_id}/adapter", args.name, tags=tags
