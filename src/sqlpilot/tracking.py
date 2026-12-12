@@ -45,11 +45,14 @@ def gate_against_champion(client: Any, name: str, candidate: dict[str, Any]) -> 
     from mlflow.exceptions import MlflowException
 
     try:
-        champion = client.get_model_version_by_alias(name, "champion")
+        registered = client.get_registered_model(name)
     except MlflowException as error:
         if error.error_code != "RESOURCE_DOES_NOT_EXIST":
             raise
     else:
+        if "champion" not in registered.aliases:
+            return
+        champion = client.get_model_version_by_alias(name, "champion")
         check_candidate(candidate, tagged_report(champion.tags))
 
 
@@ -84,7 +87,7 @@ def main() -> None:
     client = mlflow.MlflowClient()
     if args.command == "promote":
         staging = client.get_model_version_by_alias(args.name, "staging")
-        if staging.version != args.version:
+        if str(staging.version) != args.version:
             raise ValueError("Only the staged version can become champion")
         gate_against_champion(client, args.name, tagged_report(staging.tags))
         client.set_registered_model_alias(args.name, "champion", args.version)
@@ -115,8 +118,18 @@ def main() -> None:
             tags["base_model"] = args.base
             gate_against_champion(client, args.name, report)
             mlflow.log_artifacts(str(args.adapter), "adapter")
-            version = mlflow.register_model(
-                f"runs:/{run.info.run_id}/adapter", args.name, tags=tags
+            from mlflow.exceptions import MlflowException
+
+            try:
+                client.create_registered_model(args.name)
+            except MlflowException as error:
+                if error.error_code != "RESOURCE_ALREADY_EXISTS":
+                    raise
+            version = client.create_model_version(
+                args.name,
+                f"{run.info.artifact_uri}/adapter",
+                run_id=run.info.run_id,
+                tags=tags,
             )
             client.set_registered_model_alias(args.name, "staging", version.version)
             report["registered_version"] = version.version
