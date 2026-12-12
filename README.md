@@ -99,6 +99,8 @@ flowchart LR
 `models/SmolLM2-135M-Instruct` and the settings in
 `configs/pipeline_quick.yaml`. The profile keeps all 100 frozen evaluation
 questions and uses smaller training, mining and benchmark workloads.
+The fresh Windows CPU run finished in 16 minutes 13 seconds with cached
+assets. [Measured stage timings](reports/pipeline_cpu_acceptance.json)
 `make pipeline-full` uses the Qwen snapshot
 and evaluates both DPO beta values. On Windows, run the equivalent CLI in
 PowerShell.
