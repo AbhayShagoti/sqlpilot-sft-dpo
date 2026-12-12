@@ -27,3 +27,24 @@ ADAPTER ?= models/sft-small
 SFT_REPORT ?= reports/sft_small_training.json
 sft:
 	uv run --extra train python -m sqlpilot sft --training-config "$(SFT_CONFIG)" --output "$(ADAPTER)" --report "$(SFT_REPORT)"
+
+PIPELINE_MODEL ?= models/SmolLM2-135M-Instruct
+FULL_MODEL ?= models/Qwen2.5-0.5B-Instruct
+DEVICE ?= cpu
+PIPELINE_EXTRAS = --extra train --extra tracking --extra onnx
+
+.PHONY: pipeline-small pipeline-full up down logs docker-build loadtest
+pipeline-small:
+	uv run $(PIPELINE_EXTRAS) python -m sqlpilot.pipeline --model "$(PIPELINE_MODEL)" --device "$(DEVICE)"
+pipeline-full:
+	uv run $(PIPELINE_EXTRAS) python -m sqlpilot.pipeline --full --work outputs/pipeline-full --model "$(FULL_MODEL)" --device "$(DEVICE)"
+up:
+	docker compose up --build -d
+down:
+	docker compose down
+logs:
+	docker compose logs -f
+docker-build:
+	docker build -t sqlpilot:local .
+loadtest:
+	uv run --extra load locust -f deploy/locustfile.py --headless --host http://localhost:8000 --users 4 --spawn-rate 2 --run-time 30s --csv reports/loadtest
