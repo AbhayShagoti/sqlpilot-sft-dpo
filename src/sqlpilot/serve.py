@@ -144,6 +144,7 @@ def main() -> None:
     parser.add_argument("--model", required=True)
     parser.add_argument("--backend", choices=["torch", "onnx", "gguf"], default="torch")
     parser.add_argument("--tokenizer", help="Hugging Face tokenizer directory for GGUF")
+    parser.add_argument("--gguf-server", help="Optional llama-server HTTP URL")
     parser.add_argument("--adapter", type=Path)
     parser.add_argument("--config", type=Path, default=Path("configs/baseline.yaml"))
     parser.add_argument("--host", default="127.0.0.1")
@@ -158,7 +159,11 @@ def main() -> None:
         if not args.tokenizer or args.adapter:
             parser.error("GGUF requires --tokenizer and merged weights")
         backend = GGUF(
-            args.model, args.tokenizer, config["threads"], config["max_new_tokens"]
+            args.model,
+            args.tokenizer,
+            config["threads"],
+            config["max_new_tokens"],
+            server=args.gguf_server,
         )
     else:
         backend = Baseline(

@@ -124,7 +124,8 @@ read-only SQLite. Enable `stream` for SSE. The server checks complete model
 output before emitting SQL over the stream. Health and Prometheus metrics
 are available at `/healthz` and `/metrics`.
 
-For Compose, place merged model weights in `models/merged-dpo` and set
+Compose uses the model under `outputs/pipeline-small/merged` by default.
+Set `SQLPILOT_MODEL_DIR` to use a different merged model directory. Set
 `MLFLOW_DB_PASSWORD`, `MINIO_USER`, and `MINIO_PASSWORD` in the local `.env`.
 `make up` starts the API, MLflow, PostgreSQL, MinIO, Prometheus, and Grafana.
 See the [model card](MODEL_CARD.md) for data attribution and limitations.

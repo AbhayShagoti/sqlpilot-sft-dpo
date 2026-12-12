@@ -1,0 +1,43 @@
+{
+  "backend": "torch",
+  "model": "models/merged-sft",
+  "machine": "Windows-10-10.0.26300-SP0",
+  "threads": 6,
+  "example_ids": [
+    "dev-6",
+    "dev-27",
+    "dev-44",
+    "dev-46",
+    "dev-61",
+    "dev-65",
+    "dev-71",
+    "dev-73",
+    "dev-80",
+    "dev-81",
+    "dev-94",
+    "dev-99",
+    "dev-103",
+    "dev-104",
+    "dev-116",
+    "dev-128",
+    "dev-160",
+    "dev-164",
+    "dev-167",
+    "dev-176"
+  ],
+  "rss_bytes": 730157056,
+  "peak_rss_bytes": 954187776,
+  "model_bytes": 542885807,
+  "overall": {
+    "n": 20,
+    "execution_accuracy": 0.0,
+    "exact_match": 0.0,
+    "valid_sql_rate": 0.25,
+    "extraction_rate": 0.0,
+    "mean_generation_ms": 7469.5990000000165,
+    "mean_generated_tokens": 18.35,
+    "p50_ms": 6145.339399998193,
+    "p95_ms": 13463.69419999246,
+    "tokens_per_second": 2.4566245122395407
+  }
+}
