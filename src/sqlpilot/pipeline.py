@@ -38,6 +38,9 @@ def main() -> None:
     def report(name: str) -> str:
         return str(reports / f"{name}.json")
 
+    def predictions(name: str) -> str:
+        return str(args.work / "predictions" / f"{name}.json")
+
     def log(name: str) -> None:
         stage(
             f"log-{name}",
@@ -62,6 +65,8 @@ def main() -> None:
             args.device,
             "--output",
             report(name),
+            "--predictions",
+            predictions(name),
         )
         log(name)
 
@@ -145,6 +150,20 @@ def main() -> None:
         evaluate(name + "-eval", merged_sft, adapter)
         score = read_json(Path(report(name + "-eval")))["overall"]["execution_accuracy"]
         candidates.append((score, adapter, name + "-eval"))
+    stage(
+        "ablation",
+        "sqlpilot.ablation",
+        "--reference",
+        predictions("sft-eval"),
+        *(
+            argument
+            for _, _, name in candidates
+            for argument in ("--candidate", predictions(name))
+        ),
+        "--output",
+        report("ablation"),
+    )
+    log("ablation")
     # Stage the best measured adapter. A registered champion still gates promotion.
     sft_score = read_json(Path(report("sft-eval")))["overall"]["execution_accuracy"]
     candidates.append((sft_score, sft, "sft-eval"))

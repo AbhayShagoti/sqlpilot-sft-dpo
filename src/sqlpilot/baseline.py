@@ -38,11 +38,16 @@ class Baseline:
         self.tokenizer = load_tokenizer(model)
         dtype = torch.float16 if device == "cuda" else torch.float32
         if backend == "onnx":
+            from onnxruntime import SessionOptions
             from optimum.onnxruntime import ORTModelForCausalLM
 
             if adapter or device != "cpu":
                 raise ValueError("ONNX expects merged weights and CPU")
-            self.model = ORTModelForCausalLM.from_pretrained(model)
+            session = SessionOptions()
+            session.intra_op_num_threads = threads
+            self.model = ORTModelForCausalLM.from_pretrained(
+                model, session_options=session
+            )
             return
         loaded = AutoModelForCausalLM.from_pretrained(model, dtype=dtype)
         if adapter is not None:

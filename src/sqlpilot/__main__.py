@@ -118,6 +118,7 @@ def main() -> None:
     )
     baseline.add_argument("--split", choices=["slice", "dev"], default="slice")
     baseline.add_argument("--output", type=Path, required=True)
+    baseline.add_argument("--predictions", type=Path)
     baseline.add_argument(
         "--limit", type=int, help="evaluate just the first N examples"
     )
@@ -238,7 +239,9 @@ def main() -> None:
         },
     )
     write_json(
-        Path("outputs") / args.output.with_suffix(".predictions.json").name, predictions
+        args.predictions
+        or Path("outputs") / args.output.with_suffix(".predictions.json").name,
+        predictions,
     )
     print(f"Report: {args.output}")
 
