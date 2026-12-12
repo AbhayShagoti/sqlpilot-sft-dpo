@@ -12,9 +12,9 @@ lint:
 	uv run ruff check .
 	uv run ruff format --check .
 typecheck:
-	uv run mypy src
+	uv run --extra serve mypy src
 test:
-	uv run pytest --cov=sqlpilot --cov-fail-under=80
+	uv run --extra serve --extra tracking pytest --cov=sqlpilot --cov-fail-under=80
 data:
 	uv run python -m sqlpilot --config "$(CONFIG)" data
 check-gold:

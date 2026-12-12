@@ -11,11 +11,11 @@ jobs:
       - uses: astral-sh/setup-uv@v6
         with:
           enable-cache: true
-      - run: uv sync --locked --extra serve
+      - run: uv sync --locked --extra serve --extra tracking
       - run: uv run --no-sync ruff check .
       - run: uv run --no-sync ruff format --check .
       - run: uv run --no-sync mypy src
-      - run: uv run --no-sync pytest --cov=sqlpilot
+      - run: uv run --no-sync pytest --cov=sqlpilot --cov-fail-under=80
       - run: uv run --no-sync python -m sqlpilot.tracking gate --report reports/sft_smollm2_slice.json --champion reports/sft_smollm2_control.json
   docker:
     needs: checks
