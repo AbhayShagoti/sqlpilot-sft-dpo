@@ -1,0 +1,39 @@
+name: SQLPilot CI
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --locked --extra serve
+      - run: uv run --no-sync ruff check .
+      - run: uv run --no-sync ruff format --check .
+      - run: uv run --no-sync mypy src
+      - run: uv run --no-sync pytest --cov=sqlpilot
+      - run: uv run --no-sync python -m sqlpilot.tracking gate --report reports/sft_smollm2_slice.json --champion reports/sft_smollm2_control.json
+  docker:
+    needs: checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t sqlpilot:ci .
+  tiny-train:
+    if: github.event_name == 'workflow_dispatch'
+    needs: checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked --extra train
+      - run: uv run --no-sync python -m sqlpilot data
+      - run: |
+          uv run --no-sync python -c 'import yaml; from pathlib import Path; c = yaml.safe_load(Path("configs/sft_small.yaml").read_text()); c.update(train_examples=8, validation_examples=4, steps=2, gradient_accumulation=4, threads=2); Path("tiny.yaml").write_text(yaml.safe_dump(c))'
+          uv run --no-sync python -m sqlpilot sft --training-config tiny.yaml --output models/tiny --report outputs/tiny.json
+          uv run --no-sync python -c 'import json; from pathlib import Path; r=json.loads(Path("outputs/tiny.json").read_text()); assert r["validation_loss_after"] < r["validation_loss_before"], r'
+          uv run --no-sync python -m sqlpilot baseline --adapter models/tiny --limit 4 --output outputs/tiny-eval.json
