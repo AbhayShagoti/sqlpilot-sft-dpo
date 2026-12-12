@@ -42,6 +42,8 @@ def train(
     report: Path,
     model_path: str | None,
     device: str | None,
+    *,
+    resume: bool = False,
 ) -> None:
     import torch
     from datasets import Dataset
@@ -49,7 +51,14 @@ def train(
     from transformers import AutoModelForCausalLM, set_seed
     from trl import SFTConfig, SFTTrainer
 
-    if output.exists():
+    checkpoint = None
+    if resume:
+        from transformers.trainer_utils import get_last_checkpoint
+
+        checkpoint = get_last_checkpoint(str(output)) if output.is_dir() else None
+        if checkpoint is None:
+            raise ValueError(f"No training checkpoint found in {output}")
+    elif output.exists():
         raise ValueError(f"Choose a fresh adapter directory: {output}")
     raw = config_path.read_bytes()
     config = yaml.safe_load(raw)
@@ -104,7 +113,9 @@ def train(
             gradient_checkpointing=True,
             gradient_checkpointing_kwargs={"use_reentrant": False},
             eval_strategy="no",
-            save_strategy="no",
+            save_strategy="steps" if config.get("save_steps") else "no",
+            save_steps=config.get("save_steps", 500),
+            save_total_limit=2,
             prediction_loss_only=True,
             report_to="none",
         ),
@@ -118,7 +129,11 @@ def train(
     )
     trainer.model.print_trainable_parameters()
     before = trainer.evaluate()["eval_loss"]
-    result = trainer.train()
+    result = (
+        trainer.train(resume_from_checkpoint=checkpoint)
+        if checkpoint
+        else trainer.train()
+    )
     after = trainer.evaluate()["eval_loss"]
     trainer.save_model(str(output))
     trainer.save_state()

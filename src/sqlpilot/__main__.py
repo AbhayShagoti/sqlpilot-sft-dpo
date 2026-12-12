@@ -110,6 +110,9 @@ def main() -> None:
     sft.add_argument("--device", choices=["cpu", "cuda"])
     sft.add_argument("--output", type=Path, required=True)
     sft.add_argument("--report", type=Path, required=True)
+    sft.add_argument(
+        "--resume", action="store_true", help="Resume the last saved checkpoint"
+    )
     baseline = commands.add_parser(
         "baseline", help="evaluate the base model or an adapter"
     )
@@ -126,7 +129,14 @@ def main() -> None:
     baseline.add_argument("--adapter", type=Path)
     args = parser.parse_args()
     if args.command == "sft":
-        train(args.training_config, args.output, args.report, args.model, args.device)
+        train(
+            args.training_config,
+            args.output,
+            args.report,
+            args.model,
+            args.device,
+            resume=args.resume,
+        )
         return
     raw_config = args.config.read_bytes()
     config = yaml.safe_load(raw_config)
