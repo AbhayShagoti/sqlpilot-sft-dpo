@@ -1,0 +1,7 @@
+{
+  "backend": "onnx",
+  "status": "exported",
+  "path": "models\\onnx-sft\\int8",
+  "bytes": 141470286,
+  "mlflow_run_id": "e88332fe08194c2c99ed7a82fd127336"
+}
