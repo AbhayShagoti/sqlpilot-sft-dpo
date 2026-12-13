@@ -141,6 +141,12 @@ selects a local Spider schema, and `execute: true` returns result rows from
 read-only SQLite. Enable `stream` for SSE. The server checks complete model
 output before emitting SQL over the stream. Health and Prometheus metrics
 are available at `/healthz` and `/metrics`.
+
+With the server running, open a second PowerShell window in the project folder
+and run `uv run python -m sqlpilot.ask`. Pick a database by
+name and type your questions. Use `:list` for database names, `:db` to switch
+databases, and `:quit` to leave the prompt. Each answer shows the SQL and the
+rows returned by SQLite.
 The [local GGUF load smoke](reports/loadtest_gguf.json) uses one Locust user.
 
 Compose uses the model under `outputs/pipeline-small/merged` by default.
