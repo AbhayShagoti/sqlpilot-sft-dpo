@@ -1,0 +1,7 @@
+{
+  "backend": "onnx",
+  "preset": "avx2_reduced_range",
+  "status": "exported",
+  "path": "models\\qwen-full-onnx-reduced\\int8",
+  "bytes": 511905185
+}

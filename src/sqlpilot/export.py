@@ -17,15 +17,22 @@ def onnx(model: Path, output: Path, preset: str) -> Path:
     fp32 = output / "fp32"
     int8 = output / "int8"
     ORTModelForCausalLM.from_pretrained(model, export=True).save_pretrained(fp32)
-    quantization = getattr(AutoQuantizationConfig, preset)(
-        is_static=False, per_channel=False
-    )
+    tokenizer = load_tokenizer(str(model))
+    tokenizer.save_pretrained(fp32)
+    if preset == "avx2_reduced_range":
+        quantization = AutoQuantizationConfig.avx2(
+            is_static=False, per_channel=False, reduce_range=True
+        )
+    else:
+        quantization = getattr(AutoQuantizationConfig, preset)(
+            is_static=False, per_channel=False
+        )
     for graph in fp32.glob("*.onnx"):
         quantizer = ORTQuantizer.from_pretrained(fp32, file_name=graph.name)
         quantizer.quantize(
             save_dir=int8, quantization_config=quantization, file_suffix=""
         )
-    load_tokenizer(str(model)).save_pretrained(int8)
+    tokenizer.save_pretrained(int8)
     return int8
 
 
@@ -122,7 +129,9 @@ def main() -> None:
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--report", type=Path, required=True)
     parser.add_argument(
-        "--preset", choices=["avx2", "avx512_vnni", "arm64"], default="avx2"
+        "--preset",
+        choices=["avx2", "avx2_reduced_range", "avx512_vnni", "arm64"],
+        default="avx2",
     )
     parser.add_argument("--llama-dir", type=Path)
     parser.add_argument("--quantizer", type=Path)
@@ -151,6 +160,7 @@ def main() -> None:
         args.report,
         {
             "backend": args.backend,
+            **({"preset": args.preset} if args.backend == "onnx" else {}),
             "status": "exported",
             "path": os.fspath(result),
             "bytes": sum(path.stat().st_size for path in files),
