@@ -1,0 +1,6 @@
+{
+  "backend": "gguf",
+  "status": "exported",
+  "path": "models\\qwen-full-gguf\\model-Q4_K_M.gguf",
+  "bytes": 397807680
+}

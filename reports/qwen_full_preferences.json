@@ -1,0 +1,12 @@
+{
+  "questions": 2000,
+  "candidates_per_question": 4,
+  "pairs": 1412,
+  "gold_failures": {
+    "train-4513": "Gold query failed on document_management.sqlite: sqlite_error",
+    "train-3153": "Gold query failed on assets_maintenance.sqlite: sqlite_error"
+  },
+  "pass_at_k": 0.6986986986986987,
+  "gold_fallback_pairs": 602,
+  "seed": 42
+}

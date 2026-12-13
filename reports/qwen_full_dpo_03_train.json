@@ -1,0 +1,78 @@
+{
+  "base": "models/qwen-full-merged-sft",
+  "beta": 0.3,
+  "pairs": 1412,
+  "steps": 100,
+  "train_loss": 0.6547898960113525,
+  "history": [
+    {
+      "loss": 0.69,
+      "grad_norm": 16.90519142150879,
+      "learning_rate": 7.600000000000001e-06,
+      "rewards/chosen": 0.15703897178173065,
+      "rewards/rejected": 0.1491856575012207,
+      "rewards/accuracies": 0.5049999952316284,
+      "rewards/margins": 0.00785331055521965,
+      "logps/chosen": -25.626253128051758,
+      "logps/rejected": -28.790048599243164,
+      "logits/chosen": -2.426985263824463,
+      "logits/rejected": -2.4396767616271973,
+      "epoch": 0.141643059490085,
+      "step": 25
+    },
+    {
+      "loss": 0.6639,
+      "grad_norm": 11.465097427368164,
+      "learning_rate": 5.1e-06,
+      "rewards/chosen": 0.23212291300296783,
+      "rewards/rejected": 0.15818287432193756,
+      "rewards/accuracies": 0.6150000095367432,
+      "rewards/margins": 0.07394003868103027,
+      "logps/chosen": -25.13934898376465,
+      "logps/rejected": -28.750429153442383,
+      "logits/chosen": -2.435051679611206,
+      "logits/rejected": -2.4482882022857666,
+      "epoch": 0.28328611898017,
+      "step": 50
+    },
+    {
+      "loss": 0.6392,
+      "grad_norm": 14.992230415344238,
+      "learning_rate": 2.6e-06,
+      "rewards/chosen": 0.4353937804698944,
+      "rewards/rejected": 0.29601189494132996,
+      "rewards/accuracies": 0.6899999976158142,
+      "rewards/margins": 0.13938191533088684,
+      "logps/chosen": -24.876405715942383,
+      "logps/rejected": -28.748455047607422,
+      "logits/chosen": -2.4201345443725586,
+      "logits/rejected": -2.429701089859009,
+      "epoch": 0.42492917847025496,
+      "step": 75
+    },
+    {
+      "loss": 0.6261,
+      "grad_norm": 17.92555809020996,
+      "learning_rate": 1.0000000000000001e-07,
+      "rewards/chosen": 0.3370184004306793,
+      "rewards/rejected": 0.1540989875793457,
+      "rewards/accuracies": 0.6899999976158142,
+      "rewards/margins": 0.1829194277524948,
+      "logps/chosen": -25.121444702148438,
+      "logps/rejected": -29.458354949951172,
+      "logits/chosen": -2.407264232635498,
+      "logits/rejected": -2.4293899536132812,
+      "epoch": 0.56657223796034,
+      "step": 100
+    },
+    {
+      "train_runtime": 5924.4059,
+      "train_samples_per_second": 0.135,
+      "train_steps_per_second": 0.017,
+      "total_flos": 0.0,
+      "train_loss": 0.6547898960113525,
+      "epoch": 0.56657223796034,
+      "step": 100
+    }
+  ]
+}

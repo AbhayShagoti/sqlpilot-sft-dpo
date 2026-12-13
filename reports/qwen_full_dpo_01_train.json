@@ -1,0 +1,78 @@
+{
+  "base": "models/qwen-full-merged-sft",
+  "beta": 0.1,
+  "pairs": 1412,
+  "steps": 100,
+  "train_loss": 0.6741063690185547,
+  "history": [
+    {
+      "loss": 0.6906,
+      "grad_norm": 5.637584686279297,
+      "learning_rate": 7.600000000000001e-06,
+      "rewards/chosen": 0.015194245614111423,
+      "rewards/rejected": 0.010035747662186623,
+      "rewards/accuracies": 0.550000011920929,
+      "rewards/margins": 0.0051584988832473755,
+      "logps/chosen": -25.997774124145508,
+      "logps/rejected": -29.186975479125977,
+      "logits/chosen": -2.427891731262207,
+      "logits/rejected": -2.4407858848571777,
+      "epoch": 0.141643059490085,
+      "step": 25
+    },
+    {
+      "loss": 0.6793,
+      "grad_norm": 4.159581184387207,
+      "learning_rate": 5.1e-06,
+      "rewards/chosen": 0.04567757993936539,
+      "rewards/rejected": 0.015831056982278824,
+      "rewards/accuracies": 0.6700000166893005,
+      "rewards/margins": 0.029846521094441414,
+      "logps/chosen": -25.456314086914062,
+      "logps/rejected": -29.119394302368164,
+      "logits/chosen": -2.4372448921203613,
+      "logits/rejected": -2.4505486488342285,
+      "epoch": 0.28328611898017,
+      "step": 50
+    },
+    {
+      "loss": 0.6666,
+      "grad_norm": 6.23761510848999,
+      "learning_rate": 2.6e-06,
+      "rewards/chosen": 0.15556418895721436,
+      "rewards/rejected": 0.09690754115581512,
+      "rewards/accuracies": 0.6850000023841858,
+      "rewards/margins": 0.05865664407610893,
+      "logps/chosen": -24.772075653076172,
+      "logps/rejected": -28.766084671020508,
+      "logits/chosen": -2.422536849975586,
+      "logits/rejected": -2.4323551654815674,
+      "epoch": 0.42492917847025496,
+      "step": 75
+    },
+    {
+      "loss": 0.6599,
+      "grad_norm": 7.612632751464844,
+      "learning_rate": 1.0000000000000001e-07,
+      "rewards/chosen": 0.14881926774978638,
+      "rewards/rejected": 0.07276775687932968,
+      "rewards/accuracies": 0.6800000071525574,
+      "rewards/margins": 0.0760515108704567,
+      "logps/chosen": -24.756650924682617,
+      "logps/rejected": -29.244338989257812,
+      "logits/chosen": -2.4097771644592285,
+      "logits/rejected": -2.4322760105133057,
+      "epoch": 0.56657223796034,
+      "step": 100
+    },
+    {
+      "train_runtime": 5711.3193,
+      "train_samples_per_second": 0.14,
+      "train_steps_per_second": 0.018,
+      "total_flos": 0.0,
+      "train_loss": 0.6741063690185547,
+      "epoch": 0.56657223796034,
+      "step": 100
+    }
+  ]
+}

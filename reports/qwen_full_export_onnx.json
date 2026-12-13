@@ -1,0 +1,6 @@
+{
+  "backend": "onnx",
+  "status": "exported",
+  "path": "models\\qwen-full-onnx\\int8",
+  "bytes": 511905354
+}
