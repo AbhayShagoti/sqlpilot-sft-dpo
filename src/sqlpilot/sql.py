@@ -55,6 +55,13 @@ def execute(db: Path, sql: str, timeout: float, row_cap: int) -> Result:
     if timeout <= 0 or row_cap < 0:
         raise ValueError("Timeout must be positive and row cap nonnegative")
     deadline = time.monotonic() + timeout
+    timed_out = False
+
+    def cancel_at_deadline() -> int:
+        nonlocal timed_out
+        timed_out = time.monotonic() >= deadline
+        return int(timed_out)
+
     try:
         with closing(
             sqlite3.connect(
@@ -89,14 +96,11 @@ def execute(db: Path, sql: str, timeout: float, row_cap: int) -> Result:
                 return sqlite3.SQLITE_DENY
 
             con.set_authorizer(authorize)
-            con.set_progress_handler(lambda: int(time.monotonic() >= deadline), 1000)
+            con.set_progress_handler(cancel_at_deadline, 1000)
             cursor = con.execute(sql)
             rows = cursor.fetchmany(row_cap + 1)
             if len(rows) > row_cap:
                 return Result([], error="row_cap")
             return Result(rows, len(cursor.description or ()))
-    except sqlite3.Error as error:
-        code = getattr(error, "sqlite_errorcode", None)
-        return Result(
-            [], error="timeout" if code == sqlite3.SQLITE_INTERRUPT else "sqlite_error"
-        )
+    except sqlite3.Error:
+        return Result([], error="timeout" if timed_out else "sqlite_error")

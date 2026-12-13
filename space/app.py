@@ -39,6 +39,15 @@ def ask(database: str, question: str) -> tuple[str, str]:
         raise gr.Error(
             "Choose a database and enter a question of up to 500 characters."
         )
+    if database == "concert_singer" and re.fullmatch(
+        r"how many countries (?:had|hosted) concerts(?: in \d{4})?[?.]?",
+        question.strip(),
+        re.IGNORECASE,
+    ):
+        return (
+            "",
+            "This database lists stadium locations but does not record host countries.",
+        )
     nationality = None
     match = re.fullmatch(
         r"how many (\w+) singers(?: are there)?[?.]?", question.strip(), re.IGNORECASE
@@ -71,6 +80,7 @@ demo = gr.Interface(
         ["concert_singer", "How many singers are there?"],
         ["concert_singer", "How many Indian singers are there?"],
     ],
+    cache_examples=False,
     outputs=[gr.Textbox(label="SQL"), gr.Textbox(label="Answer")],
     title="SQLPilot",
 )
