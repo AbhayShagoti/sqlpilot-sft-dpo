@@ -1,6 +1,7 @@
 """Mine SQL preferences from model outputs on training databases."""
 
 import argparse
+import hashlib
 import random
 from pathlib import Path
 from typing import Any
@@ -45,12 +46,29 @@ def main() -> None:
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--report", required=True, type=Path)
+    parser.add_argument("--checkpoint-dir", type=Path)
     args = parser.parse_args()
     if args.examples < 1 or args.candidates < 2:
         parser.error("Need at least one example and two candidates")
     config = yaml.safe_load(args.config.read_text())
     rows = read_json(Path(config["processed"]) / "train.json")
     rows = random.Random(args.seed).sample(rows, min(args.examples, len(rows)))
+    if args.checkpoint_dir:
+        manifest = {
+            "model": args.model,
+            "adapter_sha256": hashlib.sha256(
+                (args.adapter / "adapter_model.safetensors").read_bytes()
+            ).hexdigest(),
+            "config_sha256": hashlib.sha256(args.config.read_bytes()).hexdigest(),
+            "ids": [row["id"] for row in rows],
+            "candidates": args.candidates,
+            "seed": args.seed,
+            "device": args.device,
+        }
+        manifest_path = args.checkpoint_dir / "manifest.json"
+        if manifest_path.exists() and read_json(manifest_path) != manifest:
+            parser.error("Checkpoint settings differ from this run")
+        write_json(manifest_path, manifest)
     model = Baseline(
         args.model,
         args.device,
@@ -63,7 +81,22 @@ def main() -> None:
     samples = []
     gold_errors = {}
     gold_fallbacks = 0
-    for row in rows:
+    for index, row in enumerate(rows):
+        checkpoint = (
+            args.checkpoint_dir / f"{index}.json" if args.checkpoint_dir else None
+        )
+        if checkpoint and checkpoint.is_file():
+            saved = read_json(checkpoint)
+            if "error" in saved:
+                gold_errors[row["id"]] = saved["error"]
+            else:
+                samples.append(saved["sample"])
+                if saved["pair"]:
+                    pairs.append(saved["pair"])
+                    gold_fallbacks += saved["fallback"]
+            continue
+        if checkpoint:
+            model.torch.manual_seed(args.seed + index)
         generated = model.generate(
             [row["prompt"]],
             do_sample=True,
@@ -81,13 +114,21 @@ def main() -> None:
                 labeled[candidate["sql"]] = candidate
         except ValueError as error:
             gold_errors[row["id"]] = str(error)
+            if checkpoint:
+                write_json(checkpoint, {"error": str(error)})
             continue
         candidates = list(labeled.values())
         pair = choose_pair(row["prompt"], row["query"], candidates)
+        fallback = int(bool(pair) and not any(c["correct"] for c in candidates))
         if pair:
             pairs.append(pair)
-            gold_fallbacks += int(not any(c["correct"] for c in candidates))
-        samples.append({"id": row["id"], "candidates": candidates})
+            gold_fallbacks += fallback
+        sample = {"id": row["id"], "candidates": candidates}
+        samples.append(sample)
+        if checkpoint:
+            write_json(
+                checkpoint, {"sample": sample, "pair": pair, "fallback": fallback}
+            )
         print(f"Mined {len(samples) + len(gold_errors)}/{len(rows)}", flush=True)
     if not pairs:
         raise ValueError("No preference pairs were mined")

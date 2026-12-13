@@ -34,7 +34,14 @@ def train(args: argparse.Namespace, config: dict[str, Any]) -> None:
     use_gpu = args.device == "cuda"
     if use_gpu and not torch.cuda.is_available():
         raise ValueError("CUDA requires CUDA-enabled PyTorch")
-    if args.output.exists():
+    checkpoint = None
+    if args.resume and args.output.exists():
+        from transformers.trainer_utils import get_last_checkpoint
+
+        checkpoint = get_last_checkpoint(str(args.output))
+        if checkpoint is None:
+            raise ValueError(f"No training checkpoint in {args.output}")
+    elif args.output.exists():
         raise ValueError(f"Choose a fresh adapter directory: {args.output}")
     torch.set_num_threads(config["threads"])
     set_seed(config["seed"])
@@ -61,7 +68,9 @@ def train(args: argparse.Namespace, config: dict[str, Any]) -> None:
             learning_rate=args.learning_rate,
             logging_steps=config["logging_steps"],
             disable_tqdm=True,
-            save_strategy="no",
+            save_strategy="steps" if args.resume else "no",
+            save_steps=config.get("save_steps", 25),
+            save_total_limit=2,
             report_to="none",
             seed=config["seed"],
             use_cpu=not use_gpu,
@@ -69,6 +78,7 @@ def train(args: argparse.Namespace, config: dict[str, Any]) -> None:
             bf16=False,
             gradient_checkpointing=True,
             gradient_checkpointing_kwargs={"use_reentrant": False},
+            use_logits_to_keep=config.get("completion_logits_only", False),
         ),
         peft_config=LoraConfig(
             task_type="CAUSAL_LM",
@@ -78,7 +88,11 @@ def train(args: argparse.Namespace, config: dict[str, Any]) -> None:
             target_modules=config["target_modules"],
         ),
     )
-    result = trainer.train()
+    result = (
+        trainer.train(resume_from_checkpoint=checkpoint)
+        if checkpoint
+        else trainer.train()
+    )
     trainer.save_model(str(args.output))
     trainer.save_state()
     write_json(
@@ -110,6 +124,9 @@ def main() -> None:
     train_cmd.add_argument("--steps", type=int, default=20)
     train_cmd.add_argument("--learning-rate", type=float, default=1e-5)
     train_cmd.add_argument("--report", type=Path, required=True)
+    train_cmd.add_argument(
+        "--resume", action="store_true", help="Save and resume checkpoints"
+    )
     for command in (merge_cmd, train_cmd):
         command.add_argument("--output", type=Path, required=True)
         command.add_argument("--device", choices=["cpu", "cuda"], default="cpu")

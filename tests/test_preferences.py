@@ -34,6 +34,9 @@ def test_mining_checks_candidates_on_the_training_database(tmp_path, monkeypatch
     )
     pairs = tmp_path / "pairs.json"
     report = tmp_path / "report.json"
+    adapter = tmp_path / "adapter"
+    adapter.mkdir()
+    (adapter / "adapter_model.safetensors").write_bytes(b"fixture")
 
     class FakeModel:
         torch = SimpleNamespace(manual_seed=lambda seed: None)
@@ -55,7 +58,9 @@ def test_mining_checks_candidates_on_the_training_database(tmp_path, monkeypatch
             "--model",
             "fixture",
             "--adapter",
-            "adapter",
+            str(adapter),
+            "--checkpoint-dir",
+            str(tmp_path / "checkpoints"),
             "--candidates",
             "2",
             "--output",
@@ -67,3 +72,13 @@ def test_mining_checks_candidates_on_the_training_database(tmp_path, monkeypatch
     preferences.main()
     assert read_json(report)["pass_at_k"] == 1
     assert read_json(pairs)[0]["rejected"][0]["content"] == "SELECT 3"
+    expected_report = read_json(report)
+    expected_pairs = read_json(pairs)
+
+    def unexpected_generation(*args, **kwargs):
+        raise AssertionError("Completed questions must be loaded from checkpoints")
+
+    monkeypatch.setattr(FakeModel, "generate", unexpected_generation)
+    preferences.main()
+    assert read_json(report) == expected_report
+    assert read_json(pairs) == expected_pairs
