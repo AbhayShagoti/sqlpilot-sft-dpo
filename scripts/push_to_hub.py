@@ -5,7 +5,7 @@ import shutil
 import tempfile
 from pathlib import Path
 
-from huggingface_hub import HfApi
+from huggingface_hub import HfApi, SpaceHardware
 
 
 def main() -> None:
@@ -22,14 +22,18 @@ def main() -> None:
         )
     api = HfApi()
     api.whoami()
+    api.create_repo(
+        args.space_repo,
+        repo_type="space",
+        space_sdk="gradio",
+        space_hardware=SpaceHardware.ZERO_A10G,
+        exist_ok=True,
+    )
     api.create_repo(args.model_repo, exist_ok=True)
     api.upload_folder(
         repo_id=args.model_repo,
         folder_path=args.weights,
         allow_patterns=["*.json", "*.safetensors", "*.txt", "*.md", "*.jinja"],
-    )
-    api.create_repo(
-        args.space_repo, repo_type="space", space_sdk="gradio", exist_ok=True
     )
     api.add_space_variable(args.space_repo, "SQLPILOT_MODEL", args.model_repo)
     with tempfile.TemporaryDirectory() as folder:
