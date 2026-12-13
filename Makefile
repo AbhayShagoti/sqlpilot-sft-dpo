@@ -48,3 +48,17 @@ docker-build:
 	docker build -t sqlpilot:local .
 loadtest:
 	uv run --extra load locust -f deploy/locustfile.py --headless --host http://localhost:8000 --users 4 --spawn-rate 2 --run-time 30s --csv reports/loadtest
+
+.PHONY: kind-up kind-smoke kind-down tf-validate
+kind-up:
+	uv run python scripts/kind_cluster.py up
+kind-smoke:
+	uv run python scripts/kind_cluster.py smoke
+kind-down:
+	uv run python scripts/kind_cluster.py down
+tf-validate:
+	terraform -chdir=deploy/terraform/aws fmt -check -recursive
+	terraform -chdir=deploy/terraform/aws init -backend=false
+	terraform -chdir=deploy/terraform/aws validate
+	tflint --chdir=deploy/terraform/aws --init
+	tflint --chdir=deploy/terraform/aws

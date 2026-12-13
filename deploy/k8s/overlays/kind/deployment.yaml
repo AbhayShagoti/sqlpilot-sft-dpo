@@ -1,0 +1,22 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sqlpilot
+spec:
+  template:
+    spec:
+      containers:
+        - name: api
+          imagePullPolicy: IfNotPresent
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+        - name: llama
+          resources:
+            requests: {cpu: 250m, memory: 192Mi}
+            limits: {cpu: "2", memory: 512Mi}
+      volumes:
+        - name: models
+          persistentVolumeClaim: null
+          hostPath:
+            path: /sqlpilot-models
+            type: Directory

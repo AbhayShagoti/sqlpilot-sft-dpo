@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: sqlpilot
+spec:
+  selector:
+    app: sqlpilot
+  ports:
+    - {name: http, port: 80, targetPort: http}

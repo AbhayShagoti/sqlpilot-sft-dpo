@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: sqlpilot
+data:
+  SQLPILOT_BACKEND: gguf
+  SQLPILOT_MODEL_PATH: /models/gguf-sft/model-Q4_K_M.gguf
+  SQLPILOT_TOKENIZER_PATH: /models/merged-sft

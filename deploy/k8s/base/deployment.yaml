@@ -1,0 +1,72 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sqlpilot
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: sqlpilot
+  template:
+    metadata:
+      labels:
+        app: sqlpilot
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: api
+          image: ghcr.io/abhayshagoti/sqlpilot-api:latest
+          args: ["--config", "/app/demo.yaml", "--backend", "$(SQLPILOT_BACKEND)", "--model", "$(SQLPILOT_MODEL_PATH)", "--tokenizer", "$(SQLPILOT_TOKENIZER_PATH)", "--gguf-server", "http://127.0.0.1:8080"]
+          envFrom:
+            - configMapRef:
+                name: sqlpilot
+          ports:
+            - {name: http, containerPort: 8000}
+          volumeMounts:
+            - {name: models, mountPath: /models, readOnly: true}
+          resources:
+            requests: {cpu: 250m, memory: 256Mi}
+            limits: {cpu: "1", memory: 512Mi}
+          startupProbe:
+            httpGet: {path: /healthz, port: http}
+            periodSeconds: 3
+            failureThreshold: 40
+          readinessProbe:
+            httpGet: {path: /healthz, port: http}
+          livenessProbe:
+            httpGet: {path: /healthz, port: http}
+          securityContext:
+            runAsUser: 10001
+            runAsNonRoot: true
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+        - name: llama
+          image: ghcr.io/ggml-org/llama.cpp:server
+          args: ["--model", "$(SQLPILOT_MODEL_PATH)", "--host", "0.0.0.0", "--port", "8080", "--threads", "2", "--ctx-size", "2048", "--parallel", "1"]
+          envFrom:
+            - configMapRef:
+                name: sqlpilot
+          volumeMounts:
+            - {name: models, mountPath: /models, readOnly: true}
+          startupProbe:
+            httpGet: {path: /health, port: 8080}
+            periodSeconds: 3
+            failureThreshold: 40
+          readinessProbe:
+            httpGet: {path: /health, port: 8080}
+          resources:
+            requests: {cpu: 500m, memory: 256Mi}
+            limits: {cpu: "2", memory: 1Gi}
+          securityContext:
+            runAsUser: 10001
+            runAsNonRoot: true
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+      volumes:
+        - name: models
+          persistentVolumeClaim:
+            claimName: sqlpilot-models

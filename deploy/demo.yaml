@@ -1,0 +1,5 @@
+spider_root: /app/demo
+threads: 2
+max_new_tokens: 128
+timeout: 2.0
+row_cap: 1000

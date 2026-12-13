@@ -13,3 +13,7 @@ __pycache__/
 /mlartifacts/
 *.db
 /SQLPilot_Offline_Guide.pdf
+.terraform/
+*.tfstate*
+*.tfvars
+*.tfvars.json

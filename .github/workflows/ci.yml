@@ -23,6 +23,45 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: docker build -t sqlpilot:ci .
+  terraform:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: deploy/terraform/aws
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.13.5
+      - uses: terraform-linters/setup-tflint@v4
+        with:
+          tflint_version: v0.59.1
+      - run: terraform fmt -check -recursive
+      - run: terraform init -backend=false
+      - run: terraform validate
+      - run: tflint --init
+      - run: tflint --recursive
+  kind:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: helm/kind-action@v1
+        with:
+          install_only: true
+      - run: |
+          mkdir -p models/gguf-sft
+          curl --fail --location --retry 3 https://huggingface.co/unsloth/SmolLM2-135M-Instruct-GGUF/resolve/main/SmolLM2-135M-Instruct-Q4_K_M.gguf -o models/gguf-sft/model-Q4_K_M.gguf
+          python -m pip install huggingface-hub
+          python -c 'from huggingface_hub import snapshot_download; snapshot_download("HuggingFaceTB/SmolLM2-135M-Instruct", local_dir="models/merged-sft", allow_patterns=["tokenizer*", "config.json", "special_tokens_map.json"])'
+      - run: python scripts/kind_cluster.py up
+      - run: python scripts/kind_cluster.py smoke
+      - if: failure()
+        run: kubectl --context kind-sqlpilot describe pods
+      - if: always()
+        run: python scripts/kind_cluster.py down
   tiny-train:
     if: github.event_name == 'workflow_dispatch'
     needs: checks

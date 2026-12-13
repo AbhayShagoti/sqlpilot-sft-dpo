@@ -149,6 +149,9 @@ databases, and `:quit` to leave the prompt. Each answer shows the SQL and the
 rows returned by SQLite.
 The [local GGUF load smoke](reports/loadtest_gguf.json) uses one Locust user.
 
+See the [deployment guide](deploy/README.md) for kind, AWS Terraform and the
+Hugging Face Space.
+
 Compose uses the model under `outputs/pipeline-small/merged` by default.
 Set `SQLPILOT_MODEL_DIR` to use a different merged model directory. Set
 `MLFLOW_DB_PASSWORD`, `SQLPILOT_S3_ACCESS_KEY`, and
