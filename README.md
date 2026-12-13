@@ -152,6 +152,10 @@ The [local GGUF load smoke](reports/loadtest_gguf.json) uses one Locust user.
 See the [deployment guide](deploy/README.md) for kind, AWS Terraform and the
 Hugging Face Space.
 
+Try the [live SQLPilot demo](https://huggingface.co/spaces/acode26/sqlpilot).
+It runs the [fine-tuned SmolLM2 model](https://huggingface.co/acode26/sqlpilot-model)
+on the public concert and flight databases.
+
 Compose uses the model under `outputs/pipeline-small/merged` by default.
 Set `SQLPILOT_MODEL_DIR` to use a different merged model directory. Set
 `MLFLOW_DB_PASSWORD`, `SQLPILOT_S3_ACCESS_KEY`, and

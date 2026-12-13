@@ -10,6 +10,8 @@ asked “How many singers are there?” against `concert_singer`.
 
 Terraform 1.13.5 validated the AWS configuration with AWS provider 6.75.0.
 TFLint 0.59.1 passed recursively, including the optional SageMaker module.
-Validation was local and created no cloud resources. The Gradio Space
-source and publishing script are included. A live ZeroGPU Space requires
-an authenticated Hugging Face account with the corresponding quota.
+AWS validation was local and created no AWS resources.
+
+The [public Gradio Space](https://huggingface.co/spaces/acode26/sqlpilot)
+is running on ZeroGPU with the [merged SmolLM2 checkpoint](https://huggingface.co/acode26/sqlpilot-model).
+Its live endpoint returned the same query and count for the singer question.

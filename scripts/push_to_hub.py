@@ -33,7 +33,15 @@ def main() -> None:
     api.upload_folder(
         repo_id=args.model_repo,
         folder_path=args.weights,
-        allow_patterns=["*.json", "*.safetensors", "*.txt", "*.md", "*.jinja"],
+        allow_patterns=[
+            "*.json",
+            "*.safetensors",
+            "*.txt",
+            "*.md",
+            "*.jinja",
+            "LICENSE",
+            "NOTICE",
+        ],
     )
     api.add_space_variable(args.space_repo, "SQLPILOT_MODEL", args.model_repo)
     with tempfile.TemporaryDirectory() as folder:
