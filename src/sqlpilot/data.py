@@ -16,13 +16,21 @@ def read_json(path: Path) -> Any:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def lf_bytes(data: bytes) -> bytes:
+    return data.replace(b"\r\n", b"\n").replace(b"\r", b"\n")
+
+
+def text_sha256(path: Path) -> str:
+    return hashlib.sha256(lf_bytes(path.read_bytes())).hexdigest()
+
+
 def write_json(path: Path, value: object) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     content = json.dumps(value, indent=2, ensure_ascii=False) + "\n"
     if path.exists() and path.read_text(encoding="utf-8") == content:
         return
     with tempfile.NamedTemporaryFile(
-        mode="w", encoding="utf-8", dir=path.parent, delete=False
+        mode="w", encoding="utf-8", newline="\n", dir=path.parent, delete=False
     ) as stream:
         temporary = Path(stream.name)
         stream.write(content)

@@ -7,7 +7,14 @@ import pytest
 import yaml
 
 from sqlpilot.__main__ import main
-from sqlpilot.data import database_path, read_json, schema, unpack, write_json
+from sqlpilot.data import (
+    database_path,
+    read_json,
+    schema,
+    text_sha256,
+    unpack,
+    write_json,
+)
 from sqlpilot.hardness import difficulty
 
 
@@ -147,6 +154,17 @@ def test_data_and_baseline_cli(tmp_path, monkeypatch, capsys):
 
     with pytest.raises(ValueError, match="checksum mismatch"):
         unpack("unused", "wrong", archive, root)
+
+
+def test_text_hash_and_json_writes_ignore_windows_newlines(tmp_path):
+    lf = tmp_path / "slice-lf.json"
+    crlf = tmp_path / "slice-crlf.json"
+    lf.write_bytes(b'[\n  {"id": "dev-1"}\n]\n')
+    crlf.write_bytes(b'[\r\n  {"id": "dev-1"}\r\n]\r\n')
+    assert text_sha256(lf) == text_sha256(crlf)
+    written = tmp_path / "written.json"
+    write_json(written, {"id": "dev-1"})
+    assert b"\r\n" not in written.read_bytes()
 
 
 def test_archive_validation(tmp_path):

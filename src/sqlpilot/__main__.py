@@ -13,7 +13,7 @@ from typing import Any, Protocol
 import yaml
 
 from .baseline import Baseline, load_tokenizer
-from .data import database_path, prepare, read_json, unpack, write_json
+from .data import database_path, prepare, read_json, text_sha256, unpack, write_json
 from .evaluation import compare, metrics
 from .sft import train
 from .sql import execute
@@ -230,7 +230,7 @@ def main() -> None:
             else None,
             "config_sha256": hashlib.sha256(raw_config).hexdigest(),
             "dataset_sha256": config["archive_sha256"],
-            "evaluation_sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
+            "evaluation_sha256": text_sha256(source),
             "git_commit": subprocess.run(
                 ["git", "rev-parse", "HEAD"],
                 check=False,

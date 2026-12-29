@@ -1,5 +1,6 @@
 import hashlib
 import sys
+from pathlib import Path
 
 import pytest
 
@@ -23,6 +24,25 @@ def test_gate_accepts_ties_and_rejects_regressions_or_incompatible_data():
         check_candidate(report(0.1), report(0.2))
     with pytest.raises(ValueError, match="differ"):
         check_candidate(report(0.9, "other"), report(0.2))
+
+
+def test_gate_treats_lf_and_crlf_slice_hashes_as_the_same_dataset():
+    raw = Path("eval/dev_slice_100.json").read_bytes()
+    lf = raw.replace(b"\r\n", b"\n").replace(b"\r", b"\n")
+    canonical = hashlib.sha256(lf).hexdigest()
+    historical = hashlib.sha256(lf.replace(b"\n", b"\r\n")).hexdigest()
+    published = read_json(Path("reports/sft_smollm2_slice.json"))
+    assert published["evaluation_sha256"] == historical
+    check_candidate(report(0.2, canonical), report(0.2, historical))
+    check_candidate(
+        {
+            **report(0.07, canonical),
+            "dataset_sha256": published["dataset_sha256"],
+        },
+        published,
+    )
+    with pytest.raises(ValueError, match="evaluation_sha256"):
+        check_candidate(report(0.9, "0" * 64), report(0.2, historical))
 
 
 def test_registry_stages_promotes_and_rejects_a_weaker_adapter(tmp_path, monkeypatch):
