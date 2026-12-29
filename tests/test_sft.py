@@ -1,4 +1,6 @@
+import os
 import sys
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -14,8 +16,12 @@ class Tokenizer:
 
 
 def test_qwen_completion_logits_preserve_loss_with_padding():
-    torch = pytest.importorskip("torch")
-    transformers = pytest.importorskip("transformers")
+    if os.environ.get("SQLPILOT_REQUIRE_LOGITS_TEST") == "1":
+        import torch
+        import transformers
+    else:
+        torch = pytest.importorskip("torch")
+        transformers = pytest.importorskip("transformers")
     torch.manual_seed(42)
     model = transformers.Qwen2ForCausalLM(
         transformers.Qwen2Config(
@@ -135,3 +141,10 @@ target_modules: [q_proj]
     assert result["train_steps"] == 1
     assert result["validation_loss_before"] > result["validation_loss_after"]
     assert result["adapter_sha256"]
+
+
+def test_ci_requires_the_qwen_logits_check():
+    text = Path(".github/workflows/ci.yml").read_text(encoding="utf-8")
+    assert "SQLPILOT_REQUIRE_LOGITS_TEST" in text
+    assert "https://download.pytorch.org/whl/cpu" in text
+    assert "torch==2.15.0+cpu" in text
