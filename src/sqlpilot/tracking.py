@@ -7,7 +7,7 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
-from .data import read_json, write_json
+from .data import lf_bytes, read_json, write_json
 
 
 def slice_score(report: dict[str, Any]) -> float:
@@ -23,10 +23,34 @@ def slice_score(report: dict[str, Any]) -> float:
     return score
 
 
+def slice_digests(path: Path) -> set[str]:
+    import hashlib
+
+    normalized = lf_bytes(path.read_bytes())
+    return {
+        hashlib.sha256(normalized).hexdigest(),
+        hashlib.sha256(normalized.replace(b"\n", b"\r\n")).hexdigest(),
+    }
+
+
+def same_evaluation(candidate: str, champion: str) -> bool:
+    if candidate == champion:
+        return True
+    # Historical Windows reports hashed the frozen slice with CRLF newlines.
+    slice_path = Path("eval/dev_slice_100.json")
+    if not slice_path.is_file():
+        return False
+    allowed = slice_digests(slice_path)
+    return candidate in allowed and champion in allowed
+
+
 def check_candidate(candidate: dict[str, Any], champion: dict[str, Any]) -> None:
-    for key in ("evaluation_sha256", "dataset_sha256"):
-        if candidate[key] != champion[key]:
-            raise ValueError(f"Evaluation datasets differ: {key}")
+    if candidate["dataset_sha256"] != champion["dataset_sha256"]:
+        raise ValueError("Evaluation datasets differ: dataset_sha256")
+    if not same_evaluation(
+        candidate["evaluation_sha256"], champion["evaluation_sha256"]
+    ):
+        raise ValueError("Evaluation datasets differ: evaluation_sha256")
     if slice_score(candidate) < slice_score(champion):
         raise ValueError("Candidate execution accuracy is below the champion")
 
