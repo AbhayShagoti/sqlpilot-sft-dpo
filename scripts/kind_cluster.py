@@ -11,11 +11,20 @@ def run(*command: str) -> None:
     subprocess.run(command, check=True)
 
 
+def check_smoke_payload(payload: dict) -> None:
+    sql = payload["choices"][0]["message"]["content"]
+    rows = payload["rows"]
+    if not sql or rows != [[6]]:
+        raise SystemExit(
+            "Smoke requires executable SQL that counts the 6 concert singers; "
+            f"got sql={sql!r} rows={rows!r}"
+        )
+
+
 def smoke(context: str) -> None:
     # Run from the API pod to check service DNS and routing through Kubernetes.
     script = """
 import json
-from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 address = "http://sqlpilot"
@@ -33,28 +42,36 @@ request = Request(
     data=json.dumps(body).encode(),
     headers={"Content-Type": "application/json"},
 )
-try:
-    with urlopen(request, timeout=120) as response:
-        result = json.load(response)
-except HTTPError as error:
-    if error.code != 422 or json.load(error).get("detail") != "unsafe_sql":
-        raise
-    print("Completion route responded and the SQL guard rejected the output.")
-else:
-    print(json.dumps({"sql": result["choices"][0]["message"]["content"], "rows": result["rows"]}))
+with urlopen(request, timeout=120) as response:
+    print(json.dumps(json.load(response)))
 """
-    run(
-        "kubectl",
-        "--context",
-        context,
-        "exec",
-        "deployment/sqlpilot",
-        "-c",
-        "api",
-        "--",
-        "python",
-        "-c",
-        script,
+    completed = subprocess.run(
+        [
+            "kubectl",
+            "--context",
+            context,
+            "exec",
+            "deployment/sqlpilot",
+            "-c",
+            "api",
+            "--",
+            "python",
+            "-c",
+            script,
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    payload = json.loads(completed.stdout)
+    check_smoke_payload(payload)
+    print(
+        json.dumps(
+            {
+                "sql": payload["choices"][0]["message"]["content"],
+                "rows": payload["rows"],
+            }
+        )
     )
 
 
