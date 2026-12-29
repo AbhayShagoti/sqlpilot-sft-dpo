@@ -54,10 +54,16 @@ jobs:
           version: v0.33.0
           kubectl_version: v1.34.11
       - run: |
-          mkdir -p models/gguf-sft
-          curl --fail --location --retry 3 https://huggingface.co/unsloth/SmolLM2-135M-Instruct-GGUF/resolve/main/SmolLM2-135M-Instruct-Q4_K_M.gguf -o models/gguf-sft/model-Q4_K_M.gguf
-          python -m pip install huggingface-hub
-          python -c 'from huggingface_hub import snapshot_download; snapshot_download("HuggingFaceTB/SmolLM2-135M-Instruct", local_dir="models/merged-sft", allow_patterns=["tokenizer*", "config.json", "special_tokens_map.json", "chat_template.jinja"])'
+          mkdir -p models/gguf-sft models/merged-sft /tmp/llama
+          python -m pip install huggingface-hub transformers==4.57.6 sentencepiece
+          python -m pip install torch==2.15.0+cpu --index-url https://download.pytorch.org/whl/cpu
+          python -c 'from huggingface_hub import snapshot_download; snapshot_download("acode26/sqlpilot-model", local_dir="models/merged-sft")'
+          curl --fail --location --retry 3 https://github.com/ggml-org/llama.cpp/archive/refs/tags/b13171.tar.gz -o /tmp/llama/src.tgz
+          curl --fail --location --retry 3 https://github.com/ggml-org/llama.cpp/releases/download/b13171/llama-b13171-bin-ubuntu-x64.tar.gz -o /tmp/llama/bin.tgz
+          tar -xzf /tmp/llama/src.tgz -C /tmp/llama
+          tar -xzf /tmp/llama/bin.tgz -C /tmp/llama
+          python /tmp/llama/llama.cpp-b13171/convert_hf_to_gguf.py models/merged-sft --outfile /tmp/model-f16.gguf --outtype f16
+          LD_LIBRARY_PATH=/tmp/llama/llama-b13171 /tmp/llama/llama-b13171/llama-quantize /tmp/model-f16.gguf models/gguf-sft/model-Q4_K_M.gguf Q4_K_M
       - run: python scripts/kind_cluster.py up
       - run: python scripts/kind_cluster.py smoke
       - if: failure()
