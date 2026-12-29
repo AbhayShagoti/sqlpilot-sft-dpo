@@ -2573,6 +2573,10 @@ gguf = [
 gguf-export = [
     { name = "sentencepiece" },
 ]
+gguf-serve = [
+    { name = "jinja2" },
+    { name = "transformers" },
+]
 load = [
     { name = "locust" },
 ]
@@ -2617,6 +2621,7 @@ requires-dist = [
     { name = "boto3", marker = "extra == 'tracking'" },
     { name = "datasets", marker = "extra == 'train'", specifier = ">=4.4,<5" },
     { name = "fastapi", marker = "extra == 'serve'" },
+    { name = "jinja2", marker = "extra == 'gguf-serve'", specifier = ">=3.1" },
     { name = "llama-cpp-python", marker = "extra == 'gguf'" },
     { name = "locust", marker = "extra == 'load'" },
     { name = "mlflow", marker = "extra == 'tracking'" },
@@ -2633,12 +2638,13 @@ requires-dist = [
     { name = "torch", marker = "extra == 'onnx'" },
     { name = "torch", marker = "extra == 'train'" },
     { name = "transformers", marker = "extra == 'baseline'", specifier = ">=4.57,<5" },
+    { name = "transformers", marker = "extra == 'gguf-serve'", specifier = ">=4.57,<5" },
     { name = "transformers", marker = "extra == 'onnx'", specifier = ">=4.57,<5" },
     { name = "transformers", marker = "extra == 'train'", specifier = ">=4.57,<5" },
     { name = "trl", marker = "extra == 'train'", specifier = ">=0.25,<0.26" },
     { name = "uvicorn", marker = "extra == 'serve'" },
 ]
-provides-extras = ["baseline", "train", "tracking", "serve", "onnx", "gguf", "gguf-export", "load"]
+provides-extras = ["baseline", "train", "tracking", "serve", "gguf-serve", "onnx", "gguf", "gguf-export", "load"]
 
 [package.metadata.requires-dev]
 dev = [
